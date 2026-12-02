@@ -4,7 +4,7 @@
     "kueche": "italienisch",
     "zeit": 40,
     "preis": 8,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "kochen"
   },
   {
@@ -36,7 +36,7 @@
     "kueche": "asiatisch",
     "zeit": 10,
     "preis": 18,
-    "ernaehrung": "alles",
+    "ernaehrung": "fisch",
     "zubereitung": "bestellen"
   },
   {
@@ -52,7 +52,7 @@
     "kueche": "asiatisch",
     "zeit": 25,
     "preis": 14,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "bestellen"
   },
   {
@@ -68,7 +68,7 @@
     "kueche": "asiatisch",
     "zeit": 45,
     "preis": 10,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "kochen"
   },
   {
@@ -84,7 +84,7 @@
     "kueche": "schweizerisch",
     "zeit": 35,
     "preis": 15,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "kochen"
   },
   {
@@ -108,7 +108,7 @@
     "kueche": "mexikanisch",
     "zeit": 25,
     "preis": 10,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "kochen"
   },
   {
@@ -116,7 +116,7 @@
     "kueche": "mexikanisch",
     "zeit": 20,
     "preis": 13,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "bestellen"
   },
   {
@@ -140,7 +140,7 @@
     "kueche": "indisch",
     "zeit": 50,
     "preis": 14,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "kochen"
   },
   {
@@ -204,7 +204,7 @@
     "kueche": "amerikanisch",
     "zeit": 20,
     "preis": 12,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "bestellen"
   },
   {
@@ -212,7 +212,7 @@
     "kueche": "amerikanisch",
     "zeit": 90,
     "preis": 22,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "kochen"
   },
   {
@@ -236,7 +236,7 @@
     "kueche": "amerikanisch",
     "zeit": 15,
     "preis": 10,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "kochen"
   },
   {
@@ -244,7 +244,7 @@
     "kueche": "asiatisch",
     "zeit": 30,
     "preis": 11,
-    "ernaehrung": "alles",
+    "ernaehrung": "fleisch",
     "zubereitung": "bestellen"
   },
   {

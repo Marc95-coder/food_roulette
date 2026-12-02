@@ -6,7 +6,7 @@
    - dreheRad(gerichte, zielIndex, fertigCallback)
    ========================================================== */
 
-const DAUER = 5000; // Gesamtdauer der Animation in ms
+const DAUER = 7000; // Gesamtdauer der Animation in ms
 
 // Kugelzustand (modul-intern, persistent zwischen Frames)
 let _kugel = { winkel: 0, r: 0, sichtbar: false };
@@ -14,7 +14,7 @@ let _kugel = { winkel: 0, r: 0, sichtbar: false };
 /* ----------------------------------------------------------
    zeichneRad – Rad + Kugel auf den Canvas zeichnen
    ---------------------------------------------------------- */
-function zeichneRad(gerichte, winkelOffset) {
+function zeichneRad(gerichte, winkelOffset, gewinnIndex) {
   const canvas = document.getElementById('gluecksrad');
   const ctx    = canvas.getContext('2d');
   const W  = canvas.width;
@@ -68,6 +68,26 @@ function zeichneRad(gerichte, winkelOffset) {
     ctx.fillText(kuerzeText(ctx, g.name, radius * 0.72), radius - 14, 5);
     ctx.restore();
   });
+
+  // Gewinner-Hervorhebung
+  if (gewinnIndex !== undefined && gewinnIndex >= 0 && gewinnIndex < gerichte.length) {
+    const gStart = winkelOffset + gewinnIndex * winkelProSeg;
+    const gEnde  = gStart + winkelProSeg;
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.arc(mx, my, radius, gStart, gEnde);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(mx, my, radius - 4, gStart, gEnde);
+    ctx.strokeStyle = '#FFD700';
+    ctx.lineWidth   = 6;
+    ctx.shadowColor = 'rgba(255,215,0,0.6)';
+    ctx.shadowBlur  = 12;
+    ctx.stroke();
+    ctx.shadowBlur  = 0;
+  }
 
   // Nabe (goldener Kreis mit schwarzem Kern)
   ctx.beginPath();
@@ -192,7 +212,7 @@ function dreheRad(gerichte, zielIndex, fertigCallback) {
       // Endposition exakt fixieren
       _kugel.winkel = startWinkelRad + totalWheelAngle + zielMitte;
       _kugel.r      = ballFinalR;
-      zeichneRad(gerichte, startWinkelRad + totalWheelAngle);
+      zeichneRad(gerichte, startWinkelRad + totalWheelAngle, zielIndex);
       fertigCallback();
     }
   }

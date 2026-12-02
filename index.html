@@ -5,8 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Food Roulette</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
+
+  <nav id="nav-global">
+    <div class="nav-innen">
+      <div class="nav-seite-links">
+        <button id="nav-zurueck" class="nav-global-zurueck nav-invisible" aria-label="Zurück">&#8592;</button>
+        <button id="nav-logo-btn" class="logo-btn" aria-label="Startseite">
+          <span class="logo-kreis"></span>
+          <span class="logo-schrift">Food Roulette</span>
+        </button>
+      </div>
+      <div class="nav-seite-rechts">
+        <button class="nav-link" data-screen="praeferenzen">Präferenzen</button>
+        <button class="nav-link" data-screen="liste">Alle Gerichte</button>
+        <button class="nav-link" data-screen="hinzufuegen">Gericht hinzufügen</button>
+        <button id="nav-hamburger" aria-label="Menü öffnen">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div id="nav-dropdown" class="nav-dropdown versteckt">
+      <button class="nav-link-mobil" data-screen="praeferenzen">Präferenzen</button>
+      <button class="nav-link-mobil" data-screen="liste">Alle Gerichte</button>
+      <button class="nav-link-mobil" data-screen="hinzufuegen">Gericht hinzufügen</button>
+    </div>
+  </nav>
 
   <!-- ============================================================
        SCREEN 1 – Startseite (Hero)
@@ -16,11 +44,11 @@
       <div class="hero-logo-wrap">
         <span class="hero-logo">🎲</span>
       </div>
-      <h1 class="hero-titel">Food Roulette</h1>
+      <h1 class="hero-titel">Food <span class="gold">Roulette</span></h1>
       <p class="hero-untertitel">Schluss mit dem ewigen Grübeln –<br>lass uns für dich entscheiden.</p>
 
       <div class="hero-cta">
-        <button id="btn-ueberrasch"       class="btn btn-hero">Überrasch mich&nbsp; 🎲</button>
+        <button id="btn-ueberrasch"       class="btn btn-hero">Dreh das Rad</button>
         <button id="btn-praeferenzen"     class="btn btn-hero-outline">🎛️&nbsp; Präferenzen wählen</button>
       </div>
 
@@ -37,15 +65,6 @@
        SCREEN 2 – Präferenzen
        ============================================================ -->
   <section id="screen-praeferenzen" class="screen">
-    <nav class="nav-leiste">
-      <button id="nav-zurueck-praeferenzen" class="nav-zurueck" aria-label="Zurück">←</button>
-      <button class="logo-btn">
-        <span class="logo-kreis"></span>
-        <span class="logo-schrift">Food Roulette</span>
-      </button>
-      <span></span>
-    </nav>
-
     <div class="inhalt">
       <p class="screen-untertitel">Passe die Suche nach deinen Wünschen an.</p>
 
@@ -83,6 +102,8 @@
           <label for="filter-ernaehrung">🥦&nbsp; Ernährung</label>
           <select id="filter-ernaehrung">
             <option value="egal">egal</option>
+            <option value="fleisch">Fleisch</option>
+            <option value="fisch">Fisch</option>
             <option value="vegetarisch">vegetarisch</option>
             <option value="vegan">vegan</option>
           </select>
@@ -94,6 +115,15 @@
           <div class="zub-toggles" id="toggle-zubereitung">
             <button type="button" class="zub-toggle aktiv" data-wert="kochen">🍳 Kochen</button>
             <button type="button" class="zub-toggle aktiv" data-wert="bestellen">📦 Bestellen</button>
+          </div>
+        </div>
+
+        <div class="filter-zeile filter-toggle-zeile">
+          <label>Gerichte</label>
+          <div class="zub-toggles" id="toggle-quellen-pref">
+            <button type="button" class="zub-toggle aktiv" data-wert="alle">Alle</button>
+            <button type="button" class="zub-toggle" data-wert="standard">Vordefinierte</button>
+            <button type="button" class="zub-toggle" data-wert="eigen">Eigene</button>
           </div>
         </div>
 
@@ -126,20 +156,10 @@
        Danach: kurze Pause, automatischer Wechsel zu Screen 4.
        ============================================================ -->
   <section id="screen-rad" class="screen">
-    <nav class="nav-leiste nav-leiste--dunkel">
-      <button id="nav-zurueck-rad" class="nav-zurueck" aria-label="Zurück">←</button>
-      <button class="logo-btn">
-        <span class="logo-kreis"></span>
-        <span class="logo-schrift">Food Roulette</span>
-      </button>
-      <span></span>
-    </nav>
     <div class="rad-bereich">
       <p class="rad-label" id="rad-label">Das Glücksrad dreht sich…</p>
 
       <div class="rad-container">
-        <!-- Zeiger oben in der Mitte -->
-        <div class="rad-zeiger">▼</div>
         <!-- Canvas – wheel.js zeichnet hier das Rad -->
         <canvas id="gluecksrad" width="500" height="500"></canvas>
       </div>
@@ -157,14 +177,6 @@
        SCREEN 4 – Ergebnis
        ============================================================ -->
   <section id="screen-ergebnis" class="screen">
-    <nav class="nav-leiste">
-      <button id="nav-zurueck-ergebnis" class="nav-zurueck" aria-label="Zurück">←</button>
-      <button class="logo-btn">
-        <span class="logo-kreis"></span>
-        <span class="logo-schrift">Food Roulette</span>
-      </button>
-      <span></span>
-    </nav>
     <div class="inhalt">
       <p class="ergebnis-label">Dein Gericht heute 🎉</p>
 
@@ -212,20 +224,20 @@
        SCREEN 5 – Alle Gerichte (Liste)
        ============================================================ -->
   <section id="screen-liste" class="screen">
-    <nav class="nav-leiste">
-      <button id="nav-zurueck-liste" class="nav-zurueck" aria-label="Zurück">←</button>
-      <button class="logo-btn">
-        <span class="logo-kreis"></span>
-        <span class="logo-schrift">Food Roulette</span>
-      </button>
-      <span></span>
-    </nav>
     <div class="inhalt">
       <div class="suche-wrapper">
         <input type="search" id="suche-input" placeholder="🔍  Name oder Küche suchen…" />
       </div>
+      <div class="listen-quellen-tabs" id="listen-quellen-tabs">
+        <button type="button" class="listen-tab aktiv" data-wert="alle">Alle</button>
+        <button type="button" class="listen-tab" data-wert="standard">Vordefinierte</button>
+        <button type="button" class="listen-tab" data-wert="eigen">Eigene</button>
+      </div>
       <p id="liste-anzahl" class="liste-anzahl">– Gerichte</p>
       <div id="gerichte-grid" class="gerichte-grid"></div>
+      <div id="standard-wiederherstellen-wrap">
+        <button type="button" id="btn-standard-wiederherstellen" class="btn-standard-wiederherstellen versteckt">Standardgerichte wiederherstellen</button>
+      </div>
     </div>
   </section>
 
@@ -234,15 +246,8 @@
        SCREEN 6 – Gericht hinzufügen
        ============================================================ -->
   <section id="screen-hinzufuegen" class="screen">
-    <nav class="nav-leiste">
-      <button id="nav-zurueck-hinzufuegen" class="nav-zurueck" aria-label="Zurück">←</button>
-      <button class="logo-btn">
-        <span class="logo-kreis"></span>
-        <span class="logo-schrift">Food Roulette</span>
-      </button>
-      <span></span>
-    </nav>
     <div class="inhalt">
+      <h2 id="form-titel" class="form-screen-titel">Gericht hinzufügen</h2>
       <form id="gericht-formular" novalidate>
 
         <div class="form-gruppe">
@@ -262,6 +267,7 @@
             <option value="indisch">Indisch</option>
             <option value="mediterran">Mediterran</option>
             <option value="amerikanisch">Amerikanisch</option>
+            <option value="allgemein">Allgemein / Andere</option>
           </select>
           <span class="fehler-text" id="fehler-kueche"></span>
         </div>
@@ -282,7 +288,8 @@
           <label for="feld-ernaehrung">Ernährungsweise <span class="pflicht">*</span></label>
           <select id="feld-ernaehrung">
             <option value="">– bitte wählen –</option>
-            <option value="alles">alles</option>
+            <option value="fleisch">Fleisch</option>
+            <option value="fisch">Fisch</option>
             <option value="vegetarisch">vegetarisch</option>
             <option value="vegan">vegan</option>
           </select>
@@ -290,12 +297,12 @@
         </div>
 
         <div class="form-gruppe">
-          <label for="feld-zubereitung">Zubereitung <span class="pflicht">*</span></label>
-          <select id="feld-zubereitung">
-            <option value="">– bitte wählen –</option>
-            <option value="kochen">kochen</option>
-            <option value="bestellen">bestellen</option>
-          </select>
+          <label>Zubereitung <span class="pflicht">*</span></label>
+          <div class="zub-toggles" id="form-toggle-zubereitung">
+            <button type="button" class="zub-toggle" data-wert="kochen">Kochen</button>
+            <button type="button" class="zub-toggle" data-wert="bestellen">Bestellen</button>
+          </div>
+          <input type="hidden" id="feld-zubereitung" />
           <span class="fehler-text" id="fehler-zubereitung"></span>
         </div>
 

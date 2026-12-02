@@ -1,20 +1,5 @@
 /* =============================================================
    script.js – Food Roulette Hauptlogik
-
-   Aufbau:
-   1.  Konstanten (Farben, Emojis)
-   2.  Globale Variablen
-   3.  Initialisierung
-   4.  Gerichte laden (dishes.json + localStorage)
-   5.  Navigation
-   6.  Button-Listener
-   7.  Glücksrad: Vorbereitung + Starten
-   8.  Ergebnis einblenden
-   9.  Nochmal würfeln
-   10. Filter-Logik & Live-Trefferzahl
-   11. Zubereitung-Toggle-Buttons
-   12. Gerichtliste aufbauen
-   13. Formular-Validierung & Speichern
    ============================================================= */
 
 
@@ -22,18 +7,17 @@
    1. KONSTANTEN
    ------------------------------------------------------------- */
 
-/* Hintergrundfarbe der Ergebniskarte – je nach Küche */
 const KUECHE_FARBEN = {
-  'italienisch':   '#B83225',
-  'asiatisch':     '#6C3483',
-  'schweizerisch': '#154360',
-  'mexikanisch':   '#A04000',
-  'indisch':       '#9A6700',
-  'mediterran':    '#0E6655',
-  'amerikanisch':  '#1A6E3A'
+  'italienisch':   '#6B1A28',
+  'asiatisch':     '#4A2060',
+  'schweizerisch': '#1E3A6E',
+  'mexikanisch':   '#6B3010',
+  'indisch':       '#7A5200',
+  'mediterran':    '#1A4A5A',
+  'amerikanisch':  '#1A3A5A',
+  'allgemein':     '#3A3540'
 };
 
-/* Emoji pro Küche für die Ergebniskarte */
 const KUECHE_EMOJIS = {
   'italienisch':   '🇮🇹',
   'asiatisch':     '🥢',
@@ -41,7 +25,8 @@ const KUECHE_EMOJIS = {
   'mexikanisch':   '🌮',
   'indisch':       '🍛',
   'mediterran':    '🫒',
-  'amerikanisch':  '🍔'
+  'amerikanisch':  '🍔',
+  'allgemein':     '🍽️'
 };
 
 
@@ -49,22 +34,26 @@ const KUECHE_EMOJIS = {
    2. GLOBALE VARIABLEN
    ------------------------------------------------------------- */
 
-let alleGerichte    = [];    // JSON-Gerichte + eigene aus localStorage
-let radGerichte     = [];    // Aktuelle Auswahl auf dem Rad (max. 12)
-let letztesErgebnis = null;  // Zuletzt angezeigtes Gericht (für „Nochmal")
-let letzterModus    = null;  // 'ueberrasch' oder 'praeferenzen'
-let drehtGerade     = false; // Verhindert Doppelklick während Drehung
-let radTimeoutId    = null;  // Timeout für automatischen Screen-Wechsel nach Stopp
-let vorherigerScreen = 'start'; // Screen vor Rad/Ergebnis ('start' oder 'praeferenzen')
+let alleGerichte         = [];
+let radGerichte          = [];
+let letztesErgebnis      = null;
+let letzterModus         = null;
+let drehtGerade          = false;
+let radTimeoutId         = null;
+let vorherigerScreen     = 'start';
+let aktuellerScreen      = 'start';
+let quellenFilter        = 'alle';   // Präferenzen: 'alle' | 'standard' | 'eigen'
+let listenQuellenFilter  = 'alle';   // Liste: 'alle' | 'standard' | 'eigen'
+let bearbeitungsGericht  = null;     // Name des Gerichts im Edit-Modus, sonst null
+let loeschBestaetigungTimer = null;
+let loeschAktiverBtn     = null;
 
-// Aktive Filterwerte
-// zubereitung ist ein ARRAY: ['kochen','bestellen'] = beide; ['kochen'] = nur kochen
 let aktuelleFilter = {
   zeit:        'egal',
   kueche:      'egal',
   preis:       'egal',
   ernaehrung:  'egal',
-  zubereitung: ['kochen', 'bestellen']  // beide aktiv = kein Filter
+  zubereitung: ['kochen', 'bestellen']
 };
 
 
@@ -77,8 +66,11 @@ document.addEventListener('DOMContentLoaded', function () {
     kuechen_filter_befuellen();
     filter_listener_registrieren();
     zubereitung_toggle_registrieren();
+    quellen_toggle_registrieren();
+    listen_tabs_registrieren();
     button_listener_registrieren();
     formular_listener_registrieren();
+    nav_aktualisieren('start');
   });
 });
 
@@ -87,25 +79,43 @@ document.addEventListener('DOMContentLoaded', function () {
    4. GERICHTE LADEN
    ------------------------------------------------------------- */
 
-/** Lädt dishes.json und führt sie mit dem localStorage zusammen. */
 function gerichte_laden() {
   return fetch('dishes.json')
     .then(function (antwort) { return antwort.json(); })
     .then(function (jsonGerichte) {
-      alleGerichte = jsonGerichte.concat(eigene_gerichte_lesen());
+      const ausgeblendet = ausgeblendete_lesen();
+      alleGerichte = jsonGerichte
+        .filter(function (g) { return !ausgeblendet.includes(g.name); })
+        .map(function (g) { return Object.assign({}, g, { herkunft: 'standard' }); })
+        .concat(eigene_gerichte_lesen().map(function (g) {
+          return Object.assign({}, g, { herkunft: 'eigen' });
+        }));
       treffer_aktualisieren();
     })
     .catch(function (fehler) {
       console.error('dishes.json nicht geladen:', fehler);
-      alleGerichte = eigene_gerichte_lesen();
+      alleGerichte = eigene_gerichte_lesen().map(function (g) {
+        return Object.assign({}, g, { herkunft: 'eigen' });
+      });
       treffer_aktualisieren();
     });
+}
+
+function ausgeblendete_lesen() {
+  try {
+    const d = localStorage.getItem('ausgeblendeteGerichte');
+    return d ? JSON.parse(d) : [];
+  } catch (e) { return []; }
 }
 
 function eigene_gerichte_lesen() {
   try {
     const daten = localStorage.getItem('eigeneGerichte');
-    return daten ? JSON.parse(daten) : [];
+    if (!daten) return [];
+    return JSON.parse(daten).map(function (g) {
+      if (g.ernaehrung === 'alles') return Object.assign({}, g, { ernaehrung: 'fleisch' });
+      return g;
+    });
   } catch (e) { return []; }
 }
 
@@ -115,17 +125,93 @@ function gericht_speichern_storage(gericht) {
   localStorage.setItem('eigeneGerichte', JSON.stringify(liste));
 }
 
+function alleGerichte_neu_aufbauen() {
+  return fetch('dishes.json')
+    .then(function (antwort) { return antwort.json(); })
+    .then(function (jsonGerichte) {
+      const ausgeblendet = ausgeblendete_lesen();
+      alleGerichte = jsonGerichte
+        .filter(function (g) { return !ausgeblendet.includes(g.name); })
+        .map(function (g) { return Object.assign({}, g, { herkunft: 'standard' }); })
+        .concat(eigene_gerichte_lesen().map(function (g) {
+          return Object.assign({}, g, { herkunft: 'eigen' });
+        }));
+      kuechen_filter_neu_befuellen();
+      treffer_aktualisieren();
+      liste_aufbauen(document.getElementById('suche-input').value);
+    })
+    .catch(function () {
+      alleGerichte = eigene_gerichte_lesen().map(function (g) {
+        return Object.assign({}, g, { herkunft: 'eigen' });
+      });
+      kuechen_filter_neu_befuellen();
+      treffer_aktualisieren();
+      liste_aufbauen(document.getElementById('suche-input').value);
+    });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 
 /* -------------------------------------------------------------
    5. NAVIGATION
    ------------------------------------------------------------- */
 
-/** Versteckt alle Screens, zeigt nur den gewünschten an. */
 function screen_wechseln(id) {
   document.querySelectorAll('.screen').forEach(function (s) {
     s.classList.remove('aktiv');
   });
   document.getElementById('screen-' + id).classList.add('aktiv');
+  aktuellerScreen = id;
+  nav_aktualisieren(id);
+}
+
+function nav_aktualisieren(screenId) {
+  const zurueck = document.getElementById('nav-zurueck');
+  if (screenId === 'start') {
+    zurueck.classList.add('nav-invisible');
+  } else {
+    zurueck.classList.remove('nav-invisible');
+  }
+  document.querySelectorAll('.nav-link, .nav-link-mobil').forEach(function (btn) {
+    btn.classList.toggle('aktiv', btn.dataset.screen === screenId);
+  });
+}
+
+function nav_deaktivieren(deaktiv) {
+  ['nav-zurueck', 'nav-logo-btn', 'nav-hamburger'].forEach(function (id) {
+    document.getElementById(id).disabled = deaktiv;
+  });
+  document.querySelectorAll('.nav-link, .nav-link-mobil').forEach(function (btn) {
+    btn.disabled = deaktiv;
+  });
+  if (deaktiv) nav_dropdown_schliessen();
+}
+
+function nav_dropdown_schliessen() {
+  document.getElementById('nav-dropdown').classList.add('versteckt');
+}
+
+function nav_link_klick(screenId) {
+  if (screenId === 'praeferenzen') {
+    treffer_aktualisieren();
+    screen_wechseln('praeferenzen');
+  } else if (screenId === 'liste') {
+    document.getElementById('suche-input').value = '';
+    liste_aufbauen('');
+    screen_wechseln('liste');
+  } else if (screenId === 'hinzufuegen') {
+    formular_zuruecksetzen();
+    screen_wechseln('hinzufuegen');
+  }
+  nav_dropdown_schliessen();
 }
 
 
@@ -134,6 +220,48 @@ function screen_wechseln(id) {
    ------------------------------------------------------------- */
 
 function button_listener_registrieren() {
+
+  /* ---- Globale Navigation ---- */
+
+  document.getElementById('nav-zurueck').addEventListener('click', function () {
+    if (aktuellerScreen === 'rad') {
+      if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
+      screen_wechseln(vorherigerScreen);
+      if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
+    } else if (aktuellerScreen === 'ergebnis') {
+      screen_wechseln(vorherigerScreen);
+      if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
+    } else if (aktuellerScreen === 'hinzufuegen' && bearbeitungsGericht !== null) {
+      formular_zuruecksetzen();
+      screen_wechseln('liste');
+    } else {
+      screen_wechseln('start');
+    }
+  });
+
+  document.getElementById('nav-logo-btn').addEventListener('click', function () {
+    screen_wechseln('start');
+  });
+
+  document.querySelectorAll('.nav-link, .nav-link-mobil').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      nav_link_klick(this.dataset.screen);
+    });
+  });
+
+  document.getElementById('nav-hamburger').addEventListener('click', function (e) {
+    e.stopPropagation();
+    document.getElementById('nav-dropdown').classList.toggle('versteckt');
+  });
+
+  document.addEventListener('click', function () {
+    nav_dropdown_schliessen();
+    if (loeschAktiverBtn) {
+      loeschen_btn_zuruecksetzen(loeschAktiverBtn);
+      if (loeschBestaetigungTimer) { clearTimeout(loeschBestaetigungTimer); loeschBestaetigungTimer = null; }
+      loeschAktiverBtn = null;
+    }
+  });
 
   /* ---- Startseite ---- */
 
@@ -163,10 +291,6 @@ function button_listener_registrieren() {
 
   /* ---- Präferenzen ---- */
 
-  document.getElementById('nav-zurueck-praeferenzen').addEventListener('click', function () {
-    screen_wechseln('start');
-  });
-
   document.getElementById('btn-rad-drehen').addEventListener('click', function () {
     const treffer = gerichte_filtern();
     if (treffer.length === 0) return;
@@ -185,7 +309,6 @@ function button_listener_registrieren() {
   /* ---- Rad-Screen ---- */
 
   document.getElementById('btn-nochmal-rad').addEventListener('click', function () {
-    // Laufenden Timeout für Screen-Wechsel abbrechen und nochmal drehen
     if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
     nochmal_wuerfeln();
   });
@@ -196,18 +319,7 @@ function button_listener_registrieren() {
     if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
   });
 
-  document.getElementById('nav-zurueck-rad').addEventListener('click', function () {
-    if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
-    screen_wechseln(vorherigerScreen);
-    if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
-  });
-
   /* ---- Ergebnis-Screen ---- */
-
-  document.getElementById('nav-zurueck-ergebnis').addEventListener('click', function () {
-    screen_wechseln(vorherigerScreen);
-    if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
-  });
 
   document.getElementById('btn-nehme-ich').addEventListener('click', function () {
     screen_wechseln('start');
@@ -222,28 +334,21 @@ function button_listener_registrieren() {
 
   /* ---- Gerichtliste ---- */
 
-  document.getElementById('nav-zurueck-liste').addEventListener('click', function () {
-    screen_wechseln('start');
-  });
-
   document.getElementById('suche-input').addEventListener('input', function () {
     liste_aufbauen(this.value);
   });
 
+  document.getElementById('btn-standard-wiederherstellen').addEventListener('click', function () {
+    localStorage.removeItem('ausgeblendeteGerichte');
+    alleGerichte_neu_aufbauen();
+  });
+
   /* ---- Formular ---- */
 
-  document.getElementById('nav-zurueck-hinzufuegen').addEventListener('click', function () {
-    screen_wechseln('start');
-  });
-
   document.getElementById('btn-abbrechen').addEventListener('click', function () {
-    screen_wechseln('start');
-  });
-
-  document.querySelectorAll('.logo-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      screen_wechseln('start');
-    });
+    const ziel = bearbeitungsGericht !== null ? 'liste' : 'start';
+    formular_zuruecksetzen();
+    screen_wechseln(ziel);
   });
 }
 
@@ -252,50 +357,34 @@ function button_listener_registrieren() {
    7. GLÜCKSRAD: VORBEREITUNG + STARTEN
    ------------------------------------------------------------- */
 
-/**
- * Bereitet das Rad vor und startet die Drehanimation.
- * Wählt bis zu 12 zufällige Gerichte aus dem Pool,
- * dreht das Rad und wechselt nach dem Stopp zum Ergebnis-Screen.
- *
- * @param {Array} basis - Pool von Gerichten (gefiltert oder alle)
- */
 function rad_starten(basis) {
   if (drehtGerade) return;
   drehtGerade = true;
 
-  document.getElementById('nav-zurueck-rad').disabled = true;
   document.getElementById('btn-zurueck-praeferenzen-rad').disabled = true;
-  document.querySelectorAll('.logo-btn').forEach(function (b) { b.disabled = true; });
+  nav_deaktivieren(true);
 
-  // Max. 12 zufällig gemischte Gerichte für das Rad
   radGerichte = zufaellige_auswahl(basis, 12);
 
-  // Zufälliges Zielgericht
-  const zielIndex  = Math.floor(Math.random() * radGerichte.length);
+  const zielIndex   = Math.floor(Math.random() * radGerichte.length);
   const zielGericht = radGerichte[zielIndex];
 
-  // Zum Rad-Screen wechseln und Zustand vorbereiten
   screen_wechseln('rad');
   document.getElementById('btn-nochmal-rad').disabled = true;
   document.getElementById('rad-label').textContent   = 'Das Glücksrad dreht sich…';
 
-  // Rad in Startposition zeichnen
   zeichneRad(radGerichte, -Math.PI / 2);
 
-  // Rad drehen (dreheRad ist in wheel.js definiert)
   dreheRad(radGerichte, zielIndex, function () {
     drehtGerade = false;
     letztesErgebnis = zielGericht;
 
-    document.getElementById('nav-zurueck-rad').disabled = false;
     document.getElementById('btn-zurueck-praeferenzen-rad').disabled = false;
-    document.querySelectorAll('.logo-btn').forEach(function (b) { b.disabled = false; });
+    nav_deaktivieren(false);
 
-    // Ergebnisname im Label anzeigen, Nochmal-Button freischalten
     document.getElementById('rad-label').textContent = '🎉 ' + zielGericht.name;
     document.getElementById('btn-nochmal-rad').disabled = false;
 
-    // Nach kurzer Pause automatisch zum Ergebnis-Screen
     radTimeoutId = setTimeout(function () {
       radTimeoutId = null;
       ergebnis_zeigen(zielGericht);
@@ -303,13 +392,6 @@ function rad_starten(basis) {
   });
 }
 
-/**
- * Mischt ein Array per Fisher-Yates und gibt die ersten maxAnzahl zurück.
- *
- * @param {Array}  arr       - Quell-Array (wird nicht verändert)
- * @param {number} maxAnzahl - Maximale Rückgabe-Länge
- * @returns {Array}
- */
 function zufaellige_auswahl(arr, maxAnzahl) {
   const kopie = arr.slice();
   for (let i = kopie.length - 1; i > 0; i--) {
@@ -324,33 +406,25 @@ function zufaellige_auswahl(arr, maxAnzahl) {
    8. ERGEBNIS EINBLENDEN
    ------------------------------------------------------------- */
 
-/**
- * Füllt die Ergebnis-Karte und wechselt zum Ergebnis-Screen.
- *
- * @param {Object} gericht - Das Gericht-Objekt
- */
 function ergebnis_zeigen(gericht) {
-  const farbe = KUECHE_FARBEN[gericht.kueche] || '#E8450A';
+  const farbe = KUECHE_FARBEN[gericht.kueche] || '#3D4D5C';
   const emoji = KUECHE_EMOJIS[gericht.kueche] || '🍽️';
 
-  // Header-Farbe setzen
   document.getElementById('ergebnis-header').style.backgroundColor = farbe;
   document.getElementById('ergebnis-emoji').textContent = emoji;
   document.getElementById('ergebnis-name').textContent  = gericht.name;
 
-  // Tags
   document.getElementById('ergebnis-kueche').textContent =
     gericht.kueche.charAt(0).toUpperCase() + gericht.kueche.slice(1);
   document.getElementById('ergebnis-ernaehrung').textContent =
     gericht.ernaehrung.charAt(0).toUpperCase() + gericht.ernaehrung.slice(1);
   document.getElementById('ergebnis-zubereitung').textContent =
+    gericht.zubereitung === 'beides' ? 'Kochen oder bestellen' :
     gericht.zubereitung.charAt(0).toUpperCase() + gericht.zubereitung.slice(1);
 
-  // Infos
   document.getElementById('ergebnis-zeit').textContent  = gericht.zeit + ' Min.';
   document.getElementById('ergebnis-preis').textContent = gericht.preis + ' CHF';
 
-  // Herkunfts-Hinweis
   const infoEl     = document.getElementById('ergebnis-filter-info');
   const filterText = aktive_filter_text();
 
@@ -363,10 +437,6 @@ function ergebnis_zeigen(gericht) {
   screen_wechseln('ergebnis');
 }
 
-/**
- * Erstellt lesbaren Text aus den aktiven Filtern (z. B. „vegetarisch · bis 20 CHF").
- * Gibt '' zurück, wenn alle auf Standard stehen.
- */
 function aktive_filter_text() {
   const teile = [];
   if (aktuelleFilter.zeit !== 'egal') {
@@ -386,14 +456,9 @@ function aktive_filter_text() {
    9. NOCHMAL WÜRFELN
    ------------------------------------------------------------- */
 
-/**
- * Dreht das Rad erneut mit denselben Einstellungen.
- * Schliesst das zuletzt angezeigte Gericht aus (ausser es ist das einzige).
- */
 function nochmal_wuerfeln() {
   const pool = letzterModus === 'praeferenzen' ? gerichte_filtern() : alleGerichte.slice();
 
-  // Letztes Ergebnis ausschliessen
   const ohneLetzte = pool.filter(function (g) {
     return letztesErgebnis ? g.name !== letztesErgebnis.name : true;
   });
@@ -409,9 +474,14 @@ function nochmal_wuerfeln() {
    10. FILTER-LOGIK & LIVE-TREFFERZAHL
    ------------------------------------------------------------- */
 
-/** Befüllt das Küchen-Dropdown dynamisch aus alleGerichte. */
 function kuechen_filter_befuellen() {
-  const select  = document.getElementById('filter-kueche');
+  kuechen_filter_neu_befuellen();
+}
+
+function kuechen_filter_neu_befuellen() {
+  const select       = document.getElementById('filter-kueche');
+  const aktuellerWert = select.value;
+  while (select.options.length > 1) { select.remove(1); }
   const kuechen = [...new Set(alleGerichte.map(function (g) { return g.kueche; }))].sort();
   kuechen.forEach(function (k) {
     const opt       = document.createElement('option');
@@ -419,9 +489,14 @@ function kuechen_filter_befuellen() {
     opt.textContent = k.charAt(0).toUpperCase() + k.slice(1);
     select.appendChild(opt);
   });
+  if ([...select.options].some(function (o) { return o.value === aktuellerWert; })) {
+    select.value = aktuellerWert;
+  } else {
+    select.value           = 'egal';
+    aktuelleFilter.kueche  = 'egal';
+  }
 }
 
-/** Registriert Change-Events auf den vier Dropdown-Filtern. */
 function filter_listener_registrieren() {
   ['filter-zeit', 'filter-kueche', 'filter-preis', 'filter-ernaehrung'].forEach(function (id) {
     document.getElementById(id).addEventListener('change', function () {
@@ -434,37 +509,49 @@ function filter_listener_registrieren() {
   });
 }
 
-/**
- * Registriert Click-Events auf den Zubereitung-Toggle-Buttons.
- * Ein Klick schaltet den Button an/aus.
- * aktuelleFilter.zubereitung ist ein Array mit den aktiven Werten.
- */
 function zubereitung_toggle_registrieren() {
-  document.querySelectorAll('.zub-toggle').forEach(function (btn) {
+  document.querySelectorAll('#toggle-zubereitung .zub-toggle').forEach(function (btn) {
     btn.addEventListener('click', function () {
       this.classList.toggle('aktiv');
-
-      // Aktive Werte aus den Buttons lesen
       aktuelleFilter.zubereitung = Array.from(
-        document.querySelectorAll('.zub-toggle.aktiv')
+        document.querySelectorAll('#toggle-zubereitung .zub-toggle.aktiv')
       ).map(function (b) { return b.dataset.wert; });
-
       treffer_aktualisieren();
     });
   });
 }
 
-/**
- * Filtert alleGerichte nach den aktiven Filterwerten.
- *
- * Zubereitung-Logik (Array):
- * - 2 Werte oder 0 Werte → kein Filter (egal)
- * - 1 Wert → nur Gerichte mit diesem Zubereitungstyp
- *
- * @returns {Array} Gefilterte Gerichte
- */
+function quellen_toggle_registrieren() {
+  document.querySelectorAll('#toggle-quellen-pref .zub-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#toggle-quellen-pref .zub-toggle').forEach(function (b) {
+        b.classList.remove('aktiv');
+      });
+      this.classList.add('aktiv');
+      quellenFilter = this.dataset.wert;
+      treffer_aktualisieren();
+    });
+  });
+}
+
+function listen_tabs_registrieren() {
+  document.querySelectorAll('#listen-quellen-tabs .listen-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#listen-quellen-tabs .listen-tab').forEach(function (b) {
+        b.classList.remove('aktiv');
+      });
+      this.classList.add('aktiv');
+      listenQuellenFilter = this.dataset.wert;
+      liste_aufbauen(document.getElementById('suche-input').value);
+    });
+  });
+}
+
 function gerichte_filtern() {
   return alleGerichte.filter(function (g) {
+
+    // Quellen-Filter
+    if (quellenFilter !== 'alle' && g.herkunft !== quellenFilter) return false;
 
     // Zeitaufwand
     if (aktuelleFilter.zeit !== 'egal') {
@@ -489,7 +576,7 @@ function gerichte_filtern() {
       }
     }
 
-    // Ernährungsweise (vegetarisch schliesst vegan mit ein)
+    // Ernährungsweise
     if (aktuelleFilter.ernaehrung !== 'egal') {
       if (aktuelleFilter.ernaehrung === 'vegetarisch') {
         if (g.ernaehrung !== 'vegetarisch' && g.ernaehrung !== 'vegan') return false;
@@ -498,16 +585,16 @@ function gerichte_filtern() {
       }
     }
 
-    // Zubereitung (Array: genau 1 Wert = Filter aktiv)
+    // Zubereitung
     if (aktuelleFilter.zubereitung.length === 1) {
-      if (g.zubereitung !== aktuelleFilter.zubereitung[0]) return false;
+      const filterZub = aktuelleFilter.zubereitung[0];
+      if (g.zubereitung !== filterZub && g.zubereitung !== 'beides') return false;
     }
 
     return true;
   });
 }
 
-/** Aktualisiert Trefferzahl-Anzeige und Button-Status. */
 function treffer_aktualisieren() {
   const anzahl  = gerichte_filtern().length;
   document.getElementById('treffer-zahl').textContent = anzahl;
@@ -524,7 +611,6 @@ function treffer_aktualisieren() {
   }
 }
 
-/** Setzt alle Filterwerte intern auf Standardwerte zurück. */
 function filter_werte_zuruecksetzen() {
   aktuelleFilter = {
     zeit: 'egal', kueche: 'egal', preis: 'egal', ernaehrung: 'egal',
@@ -532,14 +618,17 @@ function filter_werte_zuruecksetzen() {
   };
 }
 
-/** Setzt Filterwerte zurück UND aktualisiert die UI (Dropdowns + Toggle-Buttons). */
 function filter_ui_zuruecksetzen() {
   ['filter-zeit', 'filter-kueche', 'filter-preis', 'filter-ernaehrung'].forEach(function (id) {
     document.getElementById(id).value = 'egal';
   });
-  document.querySelectorAll('.zub-toggle').forEach(function (btn) {
+  document.querySelectorAll('#toggle-zubereitung .zub-toggle').forEach(function (btn) {
     btn.classList.add('aktiv');
   });
+  document.querySelectorAll('#toggle-quellen-pref .zub-toggle').forEach(function (btn, i) {
+    btn.classList.toggle('aktiv', i === 0);
+  });
+  quellenFilter = 'alle';
   filter_werte_zuruecksetzen();
   treffer_aktualisieren();
 }
@@ -549,22 +638,22 @@ function filter_ui_zuruecksetzen() {
    11. GERICHTLISTE AUFBAUEN
    ------------------------------------------------------------- */
 
-/**
- * Baut das Gerichtraster auf – optional nach Suchbegriff gefiltert.
- *
- * @param {string} suchbegriff - Text aus dem Suchfeld
- */
 function liste_aufbauen(suchbegriff) {
   const grid     = document.getElementById('gerichte-grid');
   const anzahlEl = document.getElementById('liste-anzahl');
   const suche    = suchbegriff.trim().toLowerCase();
 
   const gefiltert = alleGerichte.filter(function (g) {
+    if (listenQuellenFilter !== 'alle' && g.herkunft !== listenQuellenFilter) return false;
     if (!suche) return true;
     return g.name.toLowerCase().includes(suche) || g.kueche.toLowerCase().includes(suche);
   });
 
   anzahlEl.textContent = gefiltert.length + (gefiltert.length === 1 ? ' Gericht' : ' Gerichte');
+
+  const hatAusgeblendet = ausgeblendete_lesen().length > 0;
+  document.getElementById('btn-standard-wiederherstellen')
+    .classList.toggle('versteckt', !hatAusgeblendet);
 
   if (gefiltert.length === 0) {
     grid.innerHTML = '<p class="keine-treffer-liste">Keine Gerichte gefunden.</p>';
@@ -572,38 +661,162 @@ function liste_aufbauen(suchbegriff) {
   }
 
   grid.innerHTML = gefiltert.map(function (g) {
-    const farbe  = KUECHE_FARBEN[g.kueche] || '#E8450A';
-    const ernTag = g.ernaehrung !== 'alles'
-      ? '<span class="gericht-mini-tag">' + g.ernaehrung + '</span>'
+    const farbe     = KUECHE_FARBEN[g.kueche] || '#3D4D5C';
+    const eigenLabel = g.herkunft === 'eigen'
+      ? '<span class="gericht-eigen-label">Eigenes</span>'
       : '';
+    const nameEscaped = escapeHtml(g.name);
     return (
       '<div class="gericht-karte">' +
         '<div class="gericht-karte-akzent" style="background:' + farbe + '"></div>' +
         '<div class="gericht-karte-inhalt">' +
-          '<div class="gericht-karte-name">' + g.name + '</div>' +
+          '<div class="gericht-karte-name">' + nameEscaped + eigenLabel + '</div>' +
           '<div class="gericht-karte-tags">' +
-            '<span class="gericht-mini-tag">' + g.kueche + '</span>' +
+            '<span class="gericht-mini-tag">' + escapeHtml(g.kueche) + '</span>' +
             '<span class="gericht-mini-tag">⏱ ' + g.zeit + ' Min.</span>' +
             '<span class="gericht-mini-tag">💰 ' + g.preis + ' CHF</span>' +
-            ernTag +
+            '<span class="gericht-mini-tag">' + escapeHtml(g.ernaehrung) + '</span>' +
           '</div>' +
+        '</div>' +
+        '<div class="gericht-karte-aktionen">' +
+          '<button class="gericht-aktion-btn gericht-bearbeiten-btn" data-name="' + nameEscaped + '">Bearbeiten</button>' +
+          '<button class="gericht-aktion-btn gericht-loeschen-btn" data-name="' + nameEscaped + '">Löschen</button>' +
         '</div>' +
       '</div>'
     );
   }).join('');
+
+  grid.querySelectorAll('.gericht-bearbeiten-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      gericht_bearbeiten_oeffnen(this.dataset.name);
+    });
+  });
+
+  grid.querySelectorAll('.gericht-loeschen-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      gericht_loeschen_klick(this);
+    });
+  });
 }
 
 
 /* -------------------------------------------------------------
-   12. FORMULAR-VALIDIERUNG & SPEICHERN
+   12. LÖSCHEN
+   ------------------------------------------------------------- */
+
+function gericht_loeschen_klick(btn) {
+  if (btn.dataset.bestaetigung === 'true') {
+    if (loeschBestaetigungTimer) { clearTimeout(loeschBestaetigungTimer); loeschBestaetigungTimer = null; }
+    loeschAktiverBtn = null;
+    gericht_loeschen(btn.dataset.name);
+  } else {
+    if (loeschAktiverBtn && loeschAktiverBtn !== btn) {
+      loeschen_btn_zuruecksetzen(loeschAktiverBtn);
+    }
+    btn.dataset.bestaetigung = 'true';
+    btn.textContent = 'Wirklich löschen?';
+    btn.classList.add('loeschen-bestaetigung');
+    loeschAktiverBtn = btn;
+
+    if (loeschBestaetigungTimer) clearTimeout(loeschBestaetigungTimer);
+    loeschBestaetigungTimer = setTimeout(function () {
+      loeschen_btn_zuruecksetzen(btn);
+      loeschBestaetigungTimer = null;
+      loeschAktiverBtn = null;
+    }, 3000);
+  }
+}
+
+function loeschen_btn_zuruecksetzen(btn) {
+  btn.dataset.bestaetigung = 'false';
+  btn.textContent = 'Löschen';
+  btn.classList.remove('loeschen-bestaetigung');
+}
+
+function gericht_loeschen(name) {
+  const gericht = alleGerichte.find(function (g) { return g.name === name; });
+  if (!gericht) return;
+
+  if (gericht.herkunft === 'eigen') {
+    const liste = eigene_gerichte_lesen().filter(function (g) { return g.name !== name; });
+    localStorage.setItem('eigeneGerichte', JSON.stringify(liste));
+  } else {
+    const ausgeblendet = ausgeblendete_lesen();
+    if (!ausgeblendet.includes(name)) {
+      ausgeblendet.push(name);
+      localStorage.setItem('ausgeblendeteGerichte', JSON.stringify(ausgeblendet));
+    }
+  }
+
+  alleGerichte_neu_aufbauen();
+}
+
+
+/* -------------------------------------------------------------
+   13. BEARBEITEN
+   ------------------------------------------------------------- */
+
+function gericht_bearbeiten_oeffnen(name) {
+  const gericht = alleGerichte.find(function (g) { return g.name === name; });
+  if (!gericht) return;
+
+  bearbeitungsGericht = name;
+
+  document.getElementById('feld-name').value       = gericht.name;
+  document.getElementById('feld-kueche').value     = gericht.kueche;
+  document.getElementById('feld-zeit').value       = gericht.zeit;
+  document.getElementById('feld-preis').value      = gericht.preis;
+  document.getElementById('feld-ernaehrung').value = gericht.ernaehrung;
+
+  const zubWert = gericht.zubereitung;
+  document.querySelectorAll('#form-toggle-zubereitung .zub-toggle').forEach(function (btn) {
+    if (zubWert === 'beides') {
+      btn.classList.add('aktiv');
+    } else {
+      btn.classList.toggle('aktiv', btn.dataset.wert === zubWert);
+    }
+  });
+  document.getElementById('feld-zubereitung').value = zubWert;
+
+  ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung'].forEach(function (f) {
+    feld_validieren(f);
+  });
+  speichern_btn_aktualisieren();
+
+  document.getElementById('form-titel').textContent      = 'Gericht bearbeiten';
+  document.getElementById('btn-speichern').textContent   = 'Änderungen speichern';
+
+  screen_wechseln('hinzufuegen');
+}
+
+
+/* -------------------------------------------------------------
+   14. FORMULAR-VALIDIERUNG & SPEICHERN
    ------------------------------------------------------------- */
 
 function formular_listener_registrieren() {
-  ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung'].forEach(function (feld) {
+  ['name', 'kueche', 'zeit', 'preis', 'ernaehrung'].forEach(function (feld) {
     const el = document.getElementById('feld-' + feld);
     el.addEventListener('blur',   function () { feld_validieren(feld); speichern_btn_aktualisieren(); });
     el.addEventListener('input',  function () { feld_validieren(feld); speichern_btn_aktualisieren(); });
     el.addEventListener('change', function () { feld_validieren(feld); speichern_btn_aktualisieren(); });
+  });
+
+  document.querySelectorAll('#form-toggle-zubereitung .zub-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const aktive = document.querySelectorAll('#form-toggle-zubereitung .zub-toggle.aktiv');
+      if (this.classList.contains('aktiv') && aktive.length === 1) return;
+      this.classList.toggle('aktiv');
+      const aktiveWerte = Array.from(
+        document.querySelectorAll('#form-toggle-zubereitung .zub-toggle.aktiv')
+      ).map(function (b) { return b.dataset.wert; });
+      const versteckt = document.getElementById('feld-zubereitung');
+      versteckt.value = aktiveWerte.length === 2 ? 'beides' : aktiveWerte[0];
+      feld_validieren('zubereitung');
+      speichern_btn_aktualisieren();
+    });
   });
 
   document.getElementById('gericht-formular').addEventListener('submit', function (e) {
@@ -612,17 +825,16 @@ function formular_listener_registrieren() {
   });
 }
 
-/** Validiert ein einzelnes Formularfeld und zeigt grünes/rotes Feedback. */
 function feld_validieren(feld) {
   const el       = document.getElementById('feld-' + feld);
   const fehlerEl = document.getElementById('fehler-' + feld);
   const wert     = el.value.trim();
   let fehlermeldung = '';
 
-  if      (feld === 'name') {
+  if (feld === 'name') {
     if (wert.length < 2)       fehlermeldung = 'Name muss mindestens 2 Zeichen haben.';
     else if (wert.length > 40) fehlermeldung = 'Name darf maximal 40 Zeichen haben.';
-    else if (name_existiert(wert)) fehlermeldung = 'Dieses Gericht gibt es bereits.';
+    else if (name_existiert(wert, bearbeitungsGericht)) fehlermeldung = 'Dieses Gericht gibt es bereits.';
   }
   else if (feld === 'kueche')      { if (wert === '')  fehlermeldung = 'Bitte eine Küche auswählen.'; }
   else if (feld === 'ernaehrung')  { if (wert === '')  fehlermeldung = 'Bitte eine Ernährungsweise wählen.'; }
@@ -654,9 +866,12 @@ function feld_validieren(feld) {
   }
 }
 
-function name_existiert(name) {
+function name_existiert(name, ausnahme) {
   const n = name.trim().toLowerCase();
-  return alleGerichte.some(function (g) { return g.name.trim().toLowerCase() === n; });
+  return alleGerichte.some(function (g) {
+    if (ausnahme && g.name.trim().toLowerCase() === ausnahme.trim().toLowerCase()) return false;
+    return g.name.trim().toLowerCase() === n;
+  });
 }
 
 function speichern_btn_aktualisieren() {
@@ -676,21 +891,46 @@ function gericht_im_formular_speichern() {
     zubereitung: document.getElementById('feld-zubereitung').value
   };
 
-  gericht_speichern_storage(neues);
-  alleGerichte.push(neues);
+  if (bearbeitungsGericht !== null) {
+    const original = alleGerichte.find(function (g) { return g.name === bearbeitungsGericht; });
+
+    if (original && original.herkunft === 'eigen') {
+      const liste = eigene_gerichte_lesen().map(function (g) {
+        return g.name === bearbeitungsGericht ? neues : g;
+      });
+      localStorage.setItem('eigeneGerichte', JSON.stringify(liste));
+    } else {
+      const ausgeblendet = ausgeblendete_lesen();
+      if (!ausgeblendet.includes(bearbeitungsGericht)) {
+        ausgeblendet.push(bearbeitungsGericht);
+        localStorage.setItem('ausgeblendeteGerichte', JSON.stringify(ausgeblendet));
+      }
+      gericht_speichern_storage(neues);
+    }
+  } else {
+    gericht_speichern_storage(neues);
+  }
 
   document.getElementById('speicher-erfolg').classList.remove('versteckt');
 
   setTimeout(function () {
     formular_zuruecksetzen();
-    screen_wechseln('start');
+    alleGerichte_neu_aufbauen().then(function () {
+      screen_wechseln('liste');
+    });
   }, 1800);
 }
 
 function formular_zuruecksetzen() {
+  bearbeitungsGericht = null;
   document.getElementById('gericht-formular').reset();
   document.getElementById('speicher-erfolg').classList.add('versteckt');
-  document.getElementById('btn-speichern').disabled = true;
+  document.getElementById('btn-speichern').disabled    = true;
+  document.getElementById('btn-speichern').textContent = 'Gericht speichern';
+  document.getElementById('form-titel').textContent    = 'Gericht hinzufügen';
+  document.querySelectorAll('#form-toggle-zubereitung .zub-toggle').forEach(function (btn) {
+    btn.classList.remove('aktiv');
+  });
   ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung'].forEach(function (f) {
     const el = document.getElementById('feld-' + f);
     el.classList.remove('gueltig', 'ungueltig');
