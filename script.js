@@ -55,6 +55,7 @@ let letztesErgebnis = null;  // Zuletzt angezeigtes Gericht (für „Nochmal")
 let letzterModus    = null;  // 'ueberrasch' oder 'praeferenzen'
 let drehtGerade     = false; // Verhindert Doppelklick während Drehung
 let radTimeoutId    = null;  // Timeout für automatischen Screen-Wechsel nach Stopp
+let vorherigerScreen = 'start'; // Screen vor Rad/Ergebnis ('start' oder 'praeferenzen')
 
 // Aktive Filterwerte
 // zubereitung ist ein ARRAY: ['kochen','bestellen'] = beide; ['kochen'] = nur kochen
@@ -137,10 +138,10 @@ function button_listener_registrieren() {
   /* ---- Startseite ---- */
 
   document.getElementById('btn-ueberrasch').addEventListener('click', function () {
-    // Alle Filter zurücksetzen, zufälliges Gericht aus allen wählen
     filter_werte_zuruecksetzen();
     letzterModus    = 'ueberrasch';
     letztesErgebnis = null;
+    vorherigerScreen = 'start';
     rad_starten(alleGerichte);
   });
 
@@ -162,7 +163,7 @@ function button_listener_registrieren() {
 
   /* ---- Präferenzen ---- */
 
-  document.getElementById('btn-zurueck-praeferenzen').addEventListener('click', function () {
+  document.getElementById('nav-zurueck-praeferenzen').addEventListener('click', function () {
     screen_wechseln('start');
   });
 
@@ -171,6 +172,7 @@ function button_listener_registrieren() {
     if (treffer.length === 0) return;
     letzterModus    = 'praeferenzen';
     letztesErgebnis = null;
+    vorherigerScreen = 'praeferenzen';
     rad_starten(treffer);
   });
 
@@ -190,11 +192,22 @@ function button_listener_registrieren() {
 
   document.getElementById('btn-zurueck-praeferenzen-rad').addEventListener('click', function () {
     if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
-    screen_wechseln('praeferenzen');
-    treffer_aktualisieren();
+    screen_wechseln(vorherigerScreen);
+    if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
+  });
+
+  document.getElementById('nav-zurueck-rad').addEventListener('click', function () {
+    if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
+    screen_wechseln(vorherigerScreen);
+    if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
   });
 
   /* ---- Ergebnis-Screen ---- */
+
+  document.getElementById('nav-zurueck-ergebnis').addEventListener('click', function () {
+    screen_wechseln(vorherigerScreen);
+    if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
+  });
 
   document.getElementById('btn-nehme-ich').addEventListener('click', function () {
     screen_wechseln('start');
@@ -209,7 +222,7 @@ function button_listener_registrieren() {
 
   /* ---- Gerichtliste ---- */
 
-  document.getElementById('btn-zurueck-liste').addEventListener('click', function () {
+  document.getElementById('nav-zurueck-liste').addEventListener('click', function () {
     screen_wechseln('start');
   });
 
@@ -219,12 +232,18 @@ function button_listener_registrieren() {
 
   /* ---- Formular ---- */
 
-  document.getElementById('btn-zurueck-hinzufuegen').addEventListener('click', function () {
+  document.getElementById('nav-zurueck-hinzufuegen').addEventListener('click', function () {
     screen_wechseln('start');
   });
 
   document.getElementById('btn-abbrechen').addEventListener('click', function () {
     screen_wechseln('start');
+  });
+
+  document.querySelectorAll('.logo-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      screen_wechseln('start');
+    });
   });
 }
 
@@ -243,6 +262,10 @@ function button_listener_registrieren() {
 function rad_starten(basis) {
   if (drehtGerade) return;
   drehtGerade = true;
+
+  document.getElementById('nav-zurueck-rad').disabled = true;
+  document.getElementById('btn-zurueck-praeferenzen-rad').disabled = true;
+  document.querySelectorAll('.logo-btn').forEach(function (b) { b.disabled = true; });
 
   // Max. 12 zufällig gemischte Gerichte für das Rad
   radGerichte = zufaellige_auswahl(basis, 12);
@@ -263,6 +286,10 @@ function rad_starten(basis) {
   dreheRad(radGerichte, zielIndex, function () {
     drehtGerade = false;
     letztesErgebnis = zielGericht;
+
+    document.getElementById('nav-zurueck-rad').disabled = false;
+    document.getElementById('btn-zurueck-praeferenzen-rad').disabled = false;
+    document.querySelectorAll('.logo-btn').forEach(function (b) { b.disabled = false; });
 
     // Ergebnisname im Label anzeigen, Nochmal-Button freischalten
     document.getElementById('rad-label').textContent = '🎉 ' + zielGericht.name;

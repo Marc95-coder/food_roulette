@@ -121,6 +121,75 @@ body {
 .screen-untertitel { font-size: 0.95rem; color: var(--txt-light); margin-bottom: 20px; }
 
 /* -------------------------------------------------------------
+   4b. NAV-LEISTE
+   ------------------------------------------------------------- */
+.nav-leiste {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--white);
+  border-bottom: 1px solid var(--rand);
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  padding: 0 16px;
+  height: 58px;
+}
+.nav-leiste--dunkel {
+  background: #0C0C18;
+  border-bottom-color: rgba(255,255,255,0.08);
+}
+
+.nav-zurueck {
+  background: none; border: none;
+  font-size: 1.3rem; color: var(--p);
+  cursor: pointer; padding: 8px;
+  border-radius: var(--r-sm);
+  transition: background 0.15s;
+}
+.nav-zurueck:hover:not(:disabled) { background: var(--p-zart); }
+.nav-zurueck:focus-visible { outline: 3px solid var(--p); outline-offset: 2px; }
+.nav-zurueck:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-leiste--dunkel .nav-zurueck { color: rgba(255,255,255,0.85); }
+.nav-leiste--dunkel .nav-zurueck:hover:not(:disabled) { background: rgba(255,255,255,0.1); }
+
+.logo-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: none; border: none;
+  cursor: pointer; padding: 5px 10px;
+  border-radius: var(--r-sm);
+  justify-self: center;
+  transition: background 0.15s;
+}
+.logo-btn:hover:not(:disabled) { background: rgba(0,0,0,0.05); }
+.nav-leiste--dunkel .logo-btn:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
+.logo-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.logo-btn:focus-visible { outline: 3px solid var(--p); outline-offset: 2px; }
+
+.logo-kreis {
+  display: inline-block;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #C0392B 0deg 45deg,
+    #1A1A1A 45deg 90deg,
+    #C0392B 90deg 135deg,
+    #1A1A1A 135deg 180deg,
+    #C0392B 180deg 225deg,
+    #1A1A1A 225deg 270deg,
+    #C0392B 270deg 315deg,
+    #1A1A1A 315deg 360deg
+  );
+  border: 2px solid #D4AF37;
+  flex-shrink: 0;
+}
+
+.logo-schrift {
+  font-size: 1rem; font-weight: 800;
+  color: var(--txt); letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+.nav-leiste--dunkel .logo-schrift { color: rgba(255,255,255,0.95); }
+
+/* -------------------------------------------------------------
    5. BUTTONS
    ------------------------------------------------------------- */
 .btn {

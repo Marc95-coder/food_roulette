@@ -1,99 +1,104 @@
 /* ==========================================================
-   wheel.js – Glücksrad zeichnen und animieren
+   wheel.js – Casino Roulette Rad mit Kugel-Animation
 
-   Enthält:
-   - zeichneRad(gerichte, winkelOffset)  → zeichnet das Rad neu
-   - dreheRad(gerichte, zielIndex, fertigCallback) → startet Animation
+   Öffentliche API (unverändert gegenüber vorheriger Version):
+   - zeichneRad(gerichte, winkelOffset)
+   - dreheRad(gerichte, zielIndex, fertigCallback)
    ========================================================== */
 
-/* Farben für die Rad-Segmente (werden reihum vergeben) */
-const RAD_FARBEN = [
-  '#e85d04', '#f4a261', '#2a9d8f', '#264653',
-  '#e9c46a', '#f77f00', '#457b9d', '#a8dadc',
-  '#e63946', '#06d6a0', '#118ab2', '#ffd166'
-];
+const DAUER = 5000; // Gesamtdauer der Animation in ms
 
-/**
- * Zeichnet das Glücksrad auf den Canvas.
- *
- * @param {Array}  gerichte     - Array von Gericht-Objekten
- * @param {number} winkelOffset - Aktueller Drehwinkel in Radiant
- */
+// Kugelzustand (modul-intern, persistent zwischen Frames)
+let _kugel = { winkel: 0, r: 0, sichtbar: false };
+
+/* ----------------------------------------------------------
+   zeichneRad – Rad + Kugel auf den Canvas zeichnen
+   ---------------------------------------------------------- */
 function zeichneRad(gerichte, winkelOffset) {
   const canvas = document.getElementById('gluecksrad');
-  const ctx = canvas.getContext('2d');
-  const breite = canvas.width;
-  const hoehe = canvas.height;
-  const mitte = { x: breite / 2, y: hoehe / 2 };
-  const radius = Math.min(breite, hoehe) / 2 - 8; // Etwas Rand lassen
+  const ctx    = canvas.getContext('2d');
+  const W  = canvas.width;
+  const H  = canvas.height;
+  const mx = W / 2;
+  const my = H / 2;
 
-  // Canvas leeren
-  ctx.clearRect(0, 0, breite, hoehe);
+  const radius     = Math.min(W, H) / 2 - 30; // Segmentradius
+  const ringRadius = radius + 22;              // Aussenkante des goldenen Rings
 
+  ctx.clearRect(0, 0, W, H);
   if (gerichte.length === 0) return;
 
-  // Winkel pro Segment berechnen
-  const winkelProSegment = (2 * Math.PI) / gerichte.length;
+  const winkelProSeg = (2 * Math.PI) / gerichte.length;
 
-  gerichte.forEach(function (gericht, index) {
-    // Start- und Endwinkel dieses Segments
-    const startWinkel = winkelOffset + index * winkelProSegment;
-    const endWinkel   = startWinkel + winkelProSegment;
-    const mittelWinkel = startWinkel + winkelProSegment / 2;
+  // Goldener Aussenring
+  ctx.beginPath();
+  ctx.arc(mx, my, ringRadius, 0, 2 * Math.PI);
+  ctx.fillStyle = '#D4AF37';
+  ctx.fill();
 
-    // --- Segment zeichnen ---
+  // Segmente abwechselnd Rot / Schwarz mit goldenen Trennlinien
+  gerichte.forEach(function (_, i) {
+    const start = winkelOffset + i * winkelProSeg;
+    const ende  = start + winkelProSeg;
+
     ctx.beginPath();
-    ctx.moveTo(mitte.x, mitte.y);
-    ctx.arc(mitte.x, mitte.y, radius, startWinkel, endWinkel);
+    ctx.moveTo(mx, my);
+    ctx.arc(mx, my, radius, start, ende);
     ctx.closePath();
-    ctx.fillStyle = RAD_FARBEN[index % RAD_FARBEN.length];
+    ctx.fillStyle = (i % 2 === 0) ? '#C0392B' : '#1A1A1A';
     ctx.fill();
 
-    // Dünne Trennlinie zwischen Segmenten
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#D4AF37';
+    ctx.lineWidth   = 1.5;
     ctx.stroke();
+  });
 
-    // --- Name im Segment anzeigen ---
+  // Segmenttexte (weiss, fett)
+  const fontSize = berechneFontGroesse(gerichte.length);
+  gerichte.forEach(function (g, i) {
+    const mittel = winkelOffset + i * winkelProSeg + winkelProSeg / 2;
     ctx.save();
-    // Zum Mittelpunkt des Segments rotieren
-    ctx.translate(mitte.x, mitte.y);
-    ctx.rotate(mittelWinkel);
-
-    // Text-Einstellungen
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#fff';
-    ctx.font = berechneFontGroesse(gerichte.length) + 'px "Segoe UI", Arial, sans-serif';
-    ctx.fontWeight = '600';
-
-    // Text mit Schatten für bessere Lesbarkeit
-    ctx.shadowColor = 'rgba(0,0,0,0.4)';
-    ctx.shadowBlur = 3;
-
-    // Text etwas vom Rand einrücken und ggf. kürzen
-    const maxTextBreite = radius * 0.75;
-    const name = kuerzeText(ctx, gericht.name, maxTextBreite);
-    ctx.fillText(name, radius - 14, 5);
-
+    ctx.translate(mx, my);
+    ctx.rotate(mittel);
+    ctx.textAlign   = 'right';
+    ctx.fillStyle   = '#FFFFFF';
+    ctx.font        = 'bold ' + fontSize + 'px "Segoe UI", Arial, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur  = 3;
+    ctx.fillText(kuerzeText(ctx, g.name, radius * 0.72), radius - 14, 5);
     ctx.restore();
   });
 
-  // Mittelpunkt-Kreis (Nabe)
+  // Nabe (goldener Kreis mit schwarzem Kern)
   ctx.beginPath();
-  ctx.arc(mitte.x, mitte.y, 18, 0, 2 * Math.PI);
-  ctx.fillStyle = '#fff';
+  ctx.arc(mx, my, 16, 0, 2 * Math.PI);
+  ctx.fillStyle = '#D4AF37';
   ctx.fill();
-  ctx.strokeStyle = '#ccc';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(mx, my, 9, 0, 2 * Math.PI);
+  ctx.fillStyle = '#1A1A1A';
+  ctx.fill();
+
+  // Weisse Kugel mit Schatten
+  if (_kugel.sichtbar) {
+    const bx = mx + Math.cos(_kugel.winkel) * _kugel.r;
+    const by = my + Math.sin(_kugel.winkel) * _kugel.r;
+    ctx.save();
+    ctx.shadowColor   = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur    = 8;
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 2;
+    ctx.beginPath();
+    ctx.arc(bx, by, 9, 0, 2 * Math.PI);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
-/**
- * Berechnet eine passende Schriftgrösse je nach Anzahl Segmente.
- *
- * @param {number} anzahl - Anzahl der Gerichte auf dem Rad
- * @returns {number} Schriftgrösse in Pixeln
- */
+/* ----------------------------------------------------------
+   Hilfsfunktionen
+   ---------------------------------------------------------- */
 function berechneFontGroesse(anzahl) {
   if (anzahl <= 4)  return 16;
   if (anzahl <= 8)  return 13;
@@ -101,20 +106,8 @@ function berechneFontGroesse(anzahl) {
   return 9;
 }
 
-/**
- * Kürzt einen Text, wenn er breiter ist als das erlaubte Maximum.
- * Hängt „…" an, wenn der Text gekürzt wird.
- *
- * @param {CanvasRenderingContext2D} ctx        - Canvas-Kontext
- * @param {string}                  text        - Originaltext
- * @param {number}                  maxBreite   - Maximalbreite in Pixeln
- * @returns {string} Ggf. gekürzter Text
- */
 function kuerzeText(ctx, text, maxBreite) {
-  if (ctx.measureText(text).width <= maxBreite) {
-    return text;
-  }
-  // Zeichen einzeln abschneiden, bis es passt
+  if (ctx.measureText(text).width <= maxBreite) return text;
   let gekuerzt = text;
   while (gekuerzt.length > 1 && ctx.measureText(gekuerzt + '…').width > maxBreite) {
     gekuerzt = gekuerzt.slice(0, -1);
@@ -122,64 +115,87 @@ function kuerzeText(ctx, text, maxBreite) {
   return gekuerzt + '…';
 }
 
-/**
- * Dreht das Rad und stoppt genau auf dem Ziel-Segment.
- *
- * Funktionsweise:
- * 1. Aus dem zielIndex wird berechnet, bei welchem Winkel das Segment
- *    unter dem Zeiger (oben, also -π/2) liegt.
- * 2. Das Rad dreht sich 5–8 volle Umdrehungen plus den Restwinkel.
- * 3. Eine Ease-Out-Kurve sorgt für natürliches Abbremsen.
- *
- * @param {Array}    gerichte        - Die Gerichte auf dem Rad
- * @param {number}   zielIndex       - Index des zu treffenden Gerichts
- * @param {Function} fertigCallback  - Wird nach dem Stopp aufgerufen
- */
-function dreheRad(gerichte, zielIndex, fertigCallback) {
-  const canvas       = document.getElementById('gluecksrad');
-  const winkelProSeg = (2 * Math.PI) / gerichte.length;
+/* ----------------------------------------------------------
+   dreheRad – Casino-Animation (5000 ms)
 
-  // Zeiger ist oben (−π/2). Das Segment startet bei Index × Winkel.
-  // Wir wollen, dass die Segmentmitte oben steht.
+   Phase 1 (t 0 → 0.75):
+     Kugel läuft auf dem Aussenring gegen den Uhrzeigersinn
+     mit easeOutCubic; kommt bei t = 0.75 genau oben an.
+
+   Phase 2 (t 0.75 → 1):
+     Kugel dreht mit dem Zielsegment (Winkel = Radwinkel +
+     Segmentmitte); Radius fällt mit 2 gedämpften Hüpfern
+     vom Aussenring auf 75 % des Segmentradius.
+
+   Das Rad dreht die gesamten 5 s mit easeOutQuart (CW).
+   ---------------------------------------------------------- */
+function dreheRad(gerichte, zielIndex, fertigCallback) {
+  const canvas = document.getElementById('gluecksrad');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const radius     = Math.min(W, H) / 2 - 30;
+  const ballTrackR = radius + 10;    // Kugelbahnradius (auf dem Aussenring)
+  const ballFinalR = radius * 0.75;  // Zielradius im Zielsegment
+
+  const winkelProSeg = (2 * Math.PI) / gerichte.length;
   const zielMitte    = zielIndex * winkelProSeg + winkelProSeg / 2;
 
-  // Zielwinkel: Segmentmitte soll oben zeigen (−π/2)
-  // Das Rad wird im Uhrzeigersinn gedreht, also addieren wir volle Umdrehungen.
-  const voelleUmdrehungen = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
-  const zielWinkel = voelleUmdrehungen + (-Math.PI / 2 - zielMitte);
+  // Rad startet bei -PI/2 (Zeiger oben), dreht im Uhrzeigersinn,
+  // sodass das Zielsegment am Ende wieder bei -PI/2 liegt.
+  const startWinkelRad  = -Math.PI / 2;
+  const normOffset      = ((-zielMitte % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const totalWheelAngle = 5 * 2 * Math.PI + normOffset;
 
-  // Animationsdauer: 3 bis 5 Sekunden
-  const dauer = 3000 + Math.random() * 2000;
+  // Kugel Phase 1: startet bei Winkel 0 (rechts), 3 Runden CCW, endet oben
+  const ballStartWinkel = 0;
+  const ballEndWinkel1  = -Math.PI / 2 - 3 * 2 * Math.PI;
+
+  _kugel.sichtbar = false; // wird im ersten Animationsframe gesetzt
+  _kugel.winkel   = ballStartWinkel;
+  _kugel.r        = ballTrackR;
+
   const startZeit = performance.now();
-  const startWinkel = 0; // Wir starten immer von 0
 
-  /**
-   * Ease-Out-Quartic: schnell starten, langsam stoppen.
-   * t ist ein Wert zwischen 0 und 1 (Fortschritt).
-   */
-  function easeOutQuart(t) {
-    return 1 - Math.pow(1 - t, 4);
-  }
+  function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
-  /**
-   * Animations-Schleife: wird bei jedem Frame aufgerufen.
-   */
-  function animationsFrame(jetzt) {
-    const vergangen  = jetzt - startZeit;
-    const fortschritt = Math.min(vergangen / dauer, 1); // 0 bis 1
-    const aktuellerWinkel = startWinkel + easeOutQuart(fortschritt) * zielWinkel;
+  function animFrame(jetzt) {
+    _kugel.sichtbar = true;
 
-    zeichneRad(gerichte, aktuellerWinkel);
+    const vergangen = jetzt - startZeit;
+    const t = Math.min(vergangen / DAUER, 1);
 
-    if (fortschritt < 1) {
-      // Noch nicht fertig → nächsten Frame anfordern
-      requestAnimationFrame(animationsFrame);
+    // Radwinkel (Uhrzeigersinn, easeOutQuart über volle 5 s)
+    const radWinkel = startWinkelRad + easeOutQuart(t) * totalWheelAngle;
+
+    if (t <= 0.75) {
+      // Phase 1: Kugel auf Aussenring, gegen Uhrzeigersinn
+      const t1      = t / 0.75;
+      _kugel.winkel = ballStartWinkel + easeOutCubic(t1) * (ballEndWinkel1 - ballStartWinkel);
+      _kugel.r      = ballTrackR;
     } else {
-      // Animation abgeschlossen
+      // Phase 2: Kugel dreht mit Zielsegment, fällt mit Hüpfern hinein
+      const t2      = (t - 0.75) / 0.25;
+      _kugel.winkel = radWinkel + zielMitte;
+      const rBase   = ballTrackR + (ballFinalR - ballTrackR) * easeOutCubic(t2);
+      // 2 gedämpfte Hüpfer, Amplitude max. 12 px
+      const rBounce = 12 * Math.exp(-4 * t2) * Math.sin(4 * Math.PI * t2);
+      _kugel.r      = rBase + rBounce;
+    }
+
+    zeichneRad(gerichte, radWinkel);
+
+    if (t < 1) {
+      requestAnimationFrame(animFrame);
+    } else {
+      // Endposition exakt fixieren
+      _kugel.winkel = startWinkelRad + totalWheelAngle + zielMitte;
+      _kugel.r      = ballFinalR;
+      zeichneRad(gerichte, startWinkelRad + totalWheelAngle);
       fertigCallback();
     }
   }
 
-  // Animation starten
-  requestAnimationFrame(animationsFrame);
+  requestAnimationFrame(animFrame);
 }
