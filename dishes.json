@@ -1,0 +1,258 @@
+[
+  {
+    "name": "Spaghetti Bolognese",
+    "kueche": "italienisch",
+    "zeit": 40,
+    "preis": 8,
+    "ernaehrung": "alles",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Margherita Pizza",
+    "kueche": "italienisch",
+    "zeit": 25,
+    "preis": 12,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "Risotto al Funghi",
+    "kueche": "italienisch",
+    "zeit": 35,
+    "preis": 9,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Pasta Aglio e Olio",
+    "kueche": "italienisch",
+    "zeit": 15,
+    "preis": 4,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Sushi-Box (gemischt)",
+    "kueche": "asiatisch",
+    "zeit": 10,
+    "preis": 18,
+    "ernaehrung": "alles",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "Gebratener Reis mit Gemüse",
+    "kueche": "asiatisch",
+    "zeit": 20,
+    "preis": 6,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Pad Thai",
+    "kueche": "asiatisch",
+    "zeit": 25,
+    "preis": 14,
+    "ernaehrung": "alles",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "Miso-Suppe mit Tofu",
+    "kueche": "asiatisch",
+    "zeit": 15,
+    "preis": 5,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Ramen",
+    "kueche": "asiatisch",
+    "zeit": 45,
+    "preis": 10,
+    "ernaehrung": "alles",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Rösti mit Spiegelei",
+    "kueche": "schweizerisch",
+    "zeit": 30,
+    "preis": 7,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Zürcher Geschnetzeltes",
+    "kueche": "schweizerisch",
+    "zeit": 35,
+    "preis": 15,
+    "ernaehrung": "alles",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Käseschnitte",
+    "kueche": "schweizerisch",
+    "zeit": 15,
+    "preis": 6,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Käsefondue",
+    "kueche": "schweizerisch",
+    "zeit": 30,
+    "preis": 20,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Tacos mit Hühnchen",
+    "kueche": "mexikanisch",
+    "zeit": 25,
+    "preis": 10,
+    "ernaehrung": "alles",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Burrito Bowl",
+    "kueche": "mexikanisch",
+    "zeit": 20,
+    "preis": 13,
+    "ernaehrung": "alles",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "Vegane Quesadilla",
+    "kueche": "mexikanisch",
+    "zeit": 15,
+    "preis": 7,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Guacamole mit Tortilla-Chips",
+    "kueche": "mexikanisch",
+    "zeit": 10,
+    "preis": 5,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Butter Chicken",
+    "kueche": "indisch",
+    "zeit": 50,
+    "preis": 14,
+    "ernaehrung": "alles",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Dal Tadka",
+    "kueche": "indisch",
+    "zeit": 40,
+    "preis": 8,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Palak Paneer",
+    "kueche": "indisch",
+    "zeit": 35,
+    "preis": 12,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "Naan mit Hummus",
+    "kueche": "indisch",
+    "zeit": 10,
+    "preis": 4,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Griechischer Salat",
+    "kueche": "mediterran",
+    "zeit": 10,
+    "preis": 6,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Falafel-Wrap",
+    "kueche": "mediterran",
+    "zeit": 15,
+    "preis": 9,
+    "ernaehrung": "vegan",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "Shakshuka",
+    "kueche": "mediterran",
+    "zeit": 25,
+    "preis": 7,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Hummus-Bowl",
+    "kueche": "mediterran",
+    "zeit": 10,
+    "preis": 8,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Cheeseburger",
+    "kueche": "amerikanisch",
+    "zeit": 20,
+    "preis": 12,
+    "ernaehrung": "alles",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "BBQ-Ribs",
+    "kueche": "amerikanisch",
+    "zeit": 90,
+    "preis": 22,
+    "ernaehrung": "alles",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Mac and Cheese",
+    "kueche": "amerikanisch",
+    "zeit": 20,
+    "preis": 5,
+    "ernaehrung": "vegetarisch",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Veganer Burger",
+    "kueche": "amerikanisch",
+    "zeit": 15,
+    "preis": 14,
+    "ernaehrung": "vegan",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "Caesar Salad",
+    "kueche": "amerikanisch",
+    "zeit": 15,
+    "preis": 10,
+    "ernaehrung": "alles",
+    "zubereitung": "kochen"
+  },
+  {
+    "name": "Tom Kha Gai",
+    "kueche": "asiatisch",
+    "zeit": 30,
+    "preis": 11,
+    "ernaehrung": "alles",
+    "zubereitung": "bestellen"
+  },
+  {
+    "name": "Focaccia mit Tomaten",
+    "kueche": "mediterran",
+    "zeit": 60,
+    "preis": 5,
+    "ernaehrung": "vegan",
+    "zubereitung": "kochen"
+  }
+]

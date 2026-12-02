@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Roulette</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       SCREEN 1 – Startseite (Hero)
+       ============================================================ -->
+  <section id="screen-start" class="screen aktiv">
+    <div class="hero">
+      <div class="hero-logo-wrap">
+        <span class="hero-logo">🎲</span>
+      </div>
+      <h1 class="hero-titel">Food Roulette</h1>
+      <p class="hero-untertitel">Schluss mit dem ewigen Grübeln –<br>lass uns für dich entscheiden.</p>
+
+      <div class="hero-cta">
+        <button id="btn-ueberrasch"       class="btn btn-hero">Überrasch mich&nbsp; 🎲</button>
+        <button id="btn-praeferenzen"     class="btn btn-hero-outline">🎛️&nbsp; Präferenzen wählen</button>
+      </div>
+
+      <div class="hero-links">
+        <button id="btn-liste-start"       class="link-btn">📋 Alle Gerichte ansehen</button>
+        <span class="trennpunkt">·</span>
+        <button id="btn-hinzufuegen-start" class="link-btn">➕ Gericht hinzufügen</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SCREEN 2 – Präferenzen
+       ============================================================ -->
+  <section id="screen-praeferenzen" class="screen">
+    <header class="app-header">
+      <button id="btn-zurueck-praeferenzen" class="zurueck-btn" aria-label="Zurück">←</button>
+      <h2>Präferenzen</h2>
+      <span></span>
+    </header>
+
+    <div class="inhalt">
+      <p class="screen-untertitel">Passe die Suche nach deinen Wünschen an.</p>
+
+      <div class="filter-liste">
+
+        <div class="filter-zeile">
+          <label for="filter-zeit">⏱&nbsp; Zeitaufwand</label>
+          <select id="filter-zeit">
+            <option value="egal">egal</option>
+            <option value="15">bis 15 Min.</option>
+            <option value="30">bis 30 Min.</option>
+            <option value="60">bis 60 Min.</option>
+            <option value="60+">über 60 Min.</option>
+          </select>
+        </div>
+
+        <div class="filter-zeile">
+          <label for="filter-kueche">🌍&nbsp; Küche</label>
+          <select id="filter-kueche">
+            <option value="egal">egal</option>
+          </select>
+        </div>
+
+        <div class="filter-zeile">
+          <label for="filter-preis">💰&nbsp; Budget</label>
+          <select id="filter-preis">
+            <option value="egal">egal</option>
+            <option value="10">bis 10 CHF</option>
+            <option value="20">bis 20 CHF</option>
+            <option value="20+">über 20 CHF</option>
+          </select>
+        </div>
+
+        <div class="filter-zeile">
+          <label for="filter-ernaehrung">🥦&nbsp; Ernährung</label>
+          <select id="filter-ernaehrung">
+            <option value="egal">egal</option>
+            <option value="vegetarisch">vegetarisch</option>
+            <option value="vegan">vegan</option>
+          </select>
+        </div>
+
+        <!-- Zubereitung als Toggle-Buttons – beide, eines oder keines wählbar -->
+        <div class="filter-zeile filter-toggle-zeile">
+          <label>🍳&nbsp; Zubereitung</label>
+          <div class="zub-toggles" id="toggle-zubereitung">
+            <button type="button" class="zub-toggle aktiv" data-wert="kochen">🍳 Kochen</button>
+            <button type="button" class="zub-toggle aktiv" data-wert="bestellen">📦 Bestellen</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="treffer-box">
+        <span id="treffer-zahl" class="treffer-zahl">–</span>
+        <span class="treffer-label"> passende Gerichte</span>
+      </div>
+
+      <div id="kein-treffer" class="kein-treffer versteckt">
+        <p>😕 Keine Gerichte gefunden.</p>
+        <div class="kein-treffer-buttons">
+          <button id="btn-filter-anpassen"    class="btn btn-klein">Filter anpassen</button>
+          <button id="btn-alle-zuruecksetzen" class="btn btn-klein">Alle zurücksetzen</button>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button id="btn-rad-drehen"  class="btn btn-primaer">Glücksrad drehen 🎲</button>
+        <button id="btn-filter-reset" class="btn btn-ghost">Zurücksetzen</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SCREEN 3 – Glücksrad
+       Das Rad (canvas) dreht sich und stoppt auf dem Ziel-Gericht.
+       Danach: kurze Pause, automatischer Wechsel zu Screen 4.
+       ============================================================ -->
+  <section id="screen-rad" class="screen">
+    <div class="rad-bereich">
+      <p class="rad-label" id="rad-label">Das Glücksrad dreht sich…</p>
+
+      <div class="rad-container">
+        <!-- Zeiger oben in der Mitte -->
+        <div class="rad-zeiger">▼</div>
+        <!-- Canvas – wheel.js zeichnet hier das Rad -->
+        <canvas id="gluecksrad" width="500" height="500"></canvas>
+      </div>
+
+      <div class="rad-buttons">
+        <!-- Nochmal-Button: disabled während Drehung, danach aktiv -->
+        <button id="btn-nochmal-rad"           class="btn btn-rad-outline" disabled>🔄 Nochmal drehen</button>
+        <button id="btn-zurueck-praeferenzen-rad" class="btn btn-rad-ghost">← Präferenzen</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SCREEN 4 – Ergebnis
+       ============================================================ -->
+  <section id="screen-ergebnis" class="screen">
+    <div class="inhalt">
+      <p class="ergebnis-label">Dein Gericht heute 🎉</p>
+
+      <div class="ergebnis-karte">
+        <div class="ergebnis-karte-header" id="ergebnis-header">
+          <span class="ergebnis-kueche-emoji" id="ergebnis-emoji">🍽️</span>
+          <h2 class="ergebnis-name" id="ergebnis-name">–</h2>
+        </div>
+        <div class="ergebnis-karte-body">
+          <div class="ergebnis-tags">
+            <span class="e-tag e-tag-kueche"      id="ergebnis-kueche">–</span>
+            <span class="e-tag e-tag-ernaehrung"  id="ergebnis-ernaehrung">–</span>
+            <span class="e-tag e-tag-zubereitung" id="ergebnis-zubereitung">–</span>
+          </div>
+          <div class="ergebnis-infos">
+            <div class="ergebnis-info">
+              <span class="ergebnis-info-icon">⏱</span>
+              <div>
+                <div class="ergebnis-info-label">Zeitaufwand</div>
+                <div class="ergebnis-info-wert" id="ergebnis-zeit">–</div>
+              </div>
+            </div>
+            <div class="ergebnis-info">
+              <span class="ergebnis-info-icon">💰</span>
+              <div>
+                <div class="ergebnis-info-label">Preis</div>
+                <div class="ergebnis-info-wert" id="ergebnis-preis">–</div>
+              </div>
+            </div>
+          </div>
+          <div class="ergebnis-filter-info" id="ergebnis-filter-info"></div>
+        </div>
+      </div>
+
+      <div class="ergebnis-actions">
+        <button id="btn-nehme-ich"          class="btn btn-primaer btn-gross">Das nehme ich ✓</button>
+        <button id="btn-nochmal-ergebnis"   class="btn btn-outline">🔄 Nochmal würfeln</button>
+        <button id="btn-praeferenzen-aendern" class="btn btn-ghost">Präferenzen ändern</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SCREEN 5 – Alle Gerichte (Liste)
+       ============================================================ -->
+  <section id="screen-liste" class="screen">
+    <header class="app-header">
+      <button id="btn-zurueck-liste" class="zurueck-btn" aria-label="Zurück">←</button>
+      <h2>Alle Gerichte</h2>
+      <span></span>
+    </header>
+    <div class="inhalt">
+      <div class="suche-wrapper">
+        <input type="search" id="suche-input" placeholder="🔍  Name oder Küche suchen…" />
+      </div>
+      <p id="liste-anzahl" class="liste-anzahl">– Gerichte</p>
+      <div id="gerichte-grid" class="gerichte-grid"></div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SCREEN 6 – Gericht hinzufügen
+       ============================================================ -->
+  <section id="screen-hinzufuegen" class="screen">
+    <header class="app-header">
+      <button id="btn-zurueck-hinzufuegen" class="zurueck-btn" aria-label="Zurück">←</button>
+      <h2>Gericht hinzufügen</h2>
+      <span></span>
+    </header>
+    <div class="inhalt">
+      <form id="gericht-formular" novalidate>
+
+        <div class="form-gruppe">
+          <label for="feld-name">Name <span class="pflicht">*</span></label>
+          <input type="text" id="feld-name" placeholder="z. B. Mamas Linsensuppe" maxlength="40" autocomplete="off" />
+          <span class="fehler-text" id="fehler-name"></span>
+        </div>
+
+        <div class="form-gruppe">
+          <label for="feld-kueche">Küche <span class="pflicht">*</span></label>
+          <select id="feld-kueche">
+            <option value="">– bitte wählen –</option>
+            <option value="italienisch">Italienisch</option>
+            <option value="asiatisch">Asiatisch</option>
+            <option value="schweizerisch">Schweizerisch</option>
+            <option value="mexikanisch">Mexikanisch</option>
+            <option value="indisch">Indisch</option>
+            <option value="mediterran">Mediterran</option>
+            <option value="amerikanisch">Amerikanisch</option>
+          </select>
+          <span class="fehler-text" id="fehler-kueche"></span>
+        </div>
+
+        <div class="form-gruppe">
+          <label for="feld-zeit">Zeitaufwand (Minuten) <span class="pflicht">*</span></label>
+          <input type="number" id="feld-zeit" placeholder="z. B. 30" min="1" max="240" />
+          <span class="fehler-text" id="fehler-zeit"></span>
+        </div>
+
+        <div class="form-gruppe">
+          <label for="feld-preis">Preis (CHF) <span class="pflicht">*</span></label>
+          <input type="number" id="feld-preis" placeholder="z. B. 12.50" min="0" max="100" step="0.5" />
+          <span class="fehler-text" id="fehler-preis"></span>
+        </div>
+
+        <div class="form-gruppe">
+          <label for="feld-ernaehrung">Ernährungsweise <span class="pflicht">*</span></label>
+          <select id="feld-ernaehrung">
+            <option value="">– bitte wählen –</option>
+            <option value="alles">alles</option>
+            <option value="vegetarisch">vegetarisch</option>
+            <option value="vegan">vegan</option>
+          </select>
+          <span class="fehler-text" id="fehler-ernaehrung"></span>
+        </div>
+
+        <div class="form-gruppe">
+          <label for="feld-zubereitung">Zubereitung <span class="pflicht">*</span></label>
+          <select id="feld-zubereitung">
+            <option value="">– bitte wählen –</option>
+            <option value="kochen">kochen</option>
+            <option value="bestellen">bestellen</option>
+          </select>
+          <span class="fehler-text" id="fehler-zubereitung"></span>
+        </div>
+
+        <div id="speicher-erfolg" class="erfolg-meldung versteckt">
+          ✓ Gericht gespeichert und sofort verfügbar!
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btn-speichern" class="btn btn-primaer" disabled>Gericht speichern</button>
+          <button type="button" id="btn-abbrechen" class="btn btn-ghost">Abbrechen</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+
+  <!-- wheel.js muss vor script.js geladen werden -->
+  <script src="wheel.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
