@@ -62,6 +62,24 @@ let aktuelleFilter = {
    ------------------------------------------------------------- */
 
 document.addEventListener('DOMContentLoaded', function () {
+  history.replaceState({ screen: 'start' }, '', '#start');
+
+  window.addEventListener('popstate', function (event) {
+    if (drehtGerade) {
+      history.pushState({ screen: aktuellerScreen }, '', '#' + aktuellerScreen);
+      return;
+    }
+    var id = (event.state && event.state.screen) ? event.state.screen : 'start';
+    if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
+    if (aktuellerScreen === 'hinzufuegen') formular_zuruecksetzen();
+    if (id === 'liste') {
+      document.getElementById('suche-input').value = '';
+      liste_aufbauen('');
+    }
+    screen_wechseln(id, true);
+    if (id === 'praeferenzen') treffer_aktualisieren();
+  });
+
   gerichte_laden().then(function () {
     kuechen_filter_befuellen();
     filter_listener_registrieren();
@@ -71,6 +89,9 @@ document.addEventListener('DOMContentLoaded', function () {
     button_listener_registrieren();
     formular_listener_registrieren();
     nav_aktualisieren('start');
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
   });
 });
 
@@ -164,13 +185,16 @@ function escapeHtml(str) {
    5. NAVIGATION
    ------------------------------------------------------------- */
 
-function screen_wechseln(id) {
+function screen_wechseln(id, ausVerlauf) {
   document.querySelectorAll('.screen').forEach(function (s) {
     s.classList.remove('aktiv');
   });
   document.getElementById('screen-' + id).classList.add('aktiv');
   aktuellerScreen = id;
   nav_aktualisieren(id);
+  if (!ausVerlauf) {
+    history.pushState({ screen: id }, '', '#' + id);
+  }
 }
 
 function nav_aktualisieren(screenId) {
@@ -224,19 +248,7 @@ function button_listener_registrieren() {
   /* ---- Globale Navigation ---- */
 
   document.getElementById('nav-zurueck').addEventListener('click', function () {
-    if (aktuellerScreen === 'rad') {
-      if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
-      screen_wechseln(vorherigerScreen);
-      if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
-    } else if (aktuellerScreen === 'ergebnis') {
-      screen_wechseln(vorherigerScreen);
-      if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
-    } else if (aktuellerScreen === 'hinzufuegen' && bearbeitungsGericht !== null) {
-      formular_zuruecksetzen();
-      screen_wechseln('liste');
-    } else {
-      screen_wechseln('start');
-    }
+    history.back();
   });
 
   document.getElementById('nav-logo-btn').addEventListener('click', function () {
@@ -315,8 +327,7 @@ function button_listener_registrieren() {
 
   document.getElementById('btn-zurueck-praeferenzen-rad').addEventListener('click', function () {
     if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
-    screen_wechseln(vorherigerScreen);
-    if (vorherigerScreen === 'praeferenzen') treffer_aktualisieren();
+    history.back();
   });
 
   /* ---- Ergebnis-Screen ---- */
