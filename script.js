@@ -1535,9 +1535,26 @@ function einkaufsliste_badge_aktualisieren() {
 
 function suchbegriff_bereinigen(text) {
   var t = text.trim();
+  // 1. Mengenangabe am Anfang entfernen (Zahlen, Brüche, Bereiche, Einheiten)
   t = t.replace(/^[0-9½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞][0-9½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞0-9,.\-–— ]*/u, '');
-  t = t.replace(/^(g|kg|dl|cl|ml|l|EL|TL|Prise|Dosen?|Bund|St[uü]ck|Stk|Packung|Pkg|Tassen?|oz)\.?\s+/iu, '');
-  return t.trim();
+  t = t.replace(/^(g|kg|dl|cl|ml|l|EL|TL|Prise|Dosen?|Bund|St[uü]ck|Stk|Scheiben?|Briefchen?|Packung|Pkg|Tassen?|oz)\.?\s+/iu, '');
+  var ohneEinheit = t.trim();
+  // 2. Klammern inkl. Inhalt entfernen
+  t = t.replace(/\([^)]*\)/g, '');
+  // 3. Bei " oder ", " bzw. ", "/" teilen – ersten Teil nehmen, ausser er endet mit "-"
+  var trennMuster = /\s+oder\s+|\s+bzw\.\s+|\s*\/\s*/i;
+  var teile = t.split(trennMuster);
+  if (teile.length > 1) {
+    var ersterTeil = teile[0].trim();
+    t = ersterTeil.endsWith('-') ? teile[1].trim() : ersterTeil;
+  }
+  // 4. Beim ersten Komma abschneiden
+  t = t.split(',')[0];
+  // 5. Füllwörter am Anfang entfernen
+  t = t.replace(/^(z\.\s*B\.|ca\.|etwa|frisch[er]*)\s+/i, '');
+  t = t.trim();
+  // 6. Fallback auf Text ohne Mengenangabe, falls Ergebnis leer
+  return t || ohneEinheit;
 }
 
 function einkaufsliste_aufbauen() {
