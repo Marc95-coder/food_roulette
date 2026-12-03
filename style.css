@@ -23,15 +23,15 @@
    1. CSS-VARIABLEN & RESET
    ------------------------------------------------------------- */
 :root {
-  --bg:           #121014;
-  --bg-2:         #1C1920;
+  --bg:           #52796F;
+  --bg-2:         #3E5E56;
   --gold:         #D4AF37;
   --gold-hell:    #E8CD6A;
   --rot:          #8E1B2E;
   --creme:        #F5EFE0;
   --text-dunkel:  #1A1A1A;
   --text-hell:    #F5EFE0;
-  --text-gedimmt: rgba(245,239,224,0.6);
+  --text-gedimmt: rgba(245,239,224,0.75);
   --linie:        rgba(212,175,55,0.25);
 
   --ok:           #C8A227;
@@ -116,7 +116,7 @@ body {
   top: 0; left: 0; right: 0;
   height: 64px;
   z-index: 500;
-  background: rgba(28,25,32,0.85);
+  background: rgba(62,94,86,0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--linie);
@@ -180,13 +180,13 @@ body {
   border-radius: 50%;
   background: conic-gradient(
     var(--rot) 0deg 45deg,
-    #1A1A1A 45deg 90deg,
+    #2D4A43 45deg 90deg,
     var(--rot) 90deg 135deg,
-    #1A1A1A 135deg 180deg,
+    #2D4A43 135deg 180deg,
     var(--rot) 180deg 225deg,
-    #1A1A1A 225deg 270deg,
+    #2D4A43 225deg 270deg,
     var(--rot) 270deg 315deg,
-    #1A1A1A 315deg 360deg
+    #2D4A43 315deg 360deg
   );
   border: 2px solid var(--gold);
   flex-shrink: 0;
@@ -254,7 +254,7 @@ body {
 .nav-dropdown {
   position: absolute;
   top: 64px; right: 0;
-  background: rgba(28,25,32,0.97);
+  background: rgba(62,94,86,0.97);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--linie);
@@ -341,7 +341,7 @@ body {
 
 .hero-logo-wrap {
   width: 100px; height: 100px;
-  background: linear-gradient(135deg, #2A2228, #121014);
+  background: linear-gradient(135deg, #3E5E56, #2D4A43);
   border-radius: 28px;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 12px 36px rgba(0,0,0,0.5), 0 0 0 2px var(--gold);
@@ -496,7 +496,7 @@ body {
    8. SCREEN 3 – GLÜCKSRAD
    ------------------------------------------------------------- */
 #screen-rad {
-  background: linear-gradient(145deg, #0A0809 0%, var(--bg) 100%);
+  background: linear-gradient(145deg, #3E5E56 0%, var(--bg) 100%);
   justify-content: center;
   align-items: center;
 }
