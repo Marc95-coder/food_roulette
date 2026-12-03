@@ -656,6 +656,7 @@ body {
   background: var(--creme); border-radius: var(--r); overflow: hidden;
   box-shadow: 0 4px 16px rgba(0,0,0,0.3);
   transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
 }
 .gericht-karte:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
 
@@ -809,8 +810,37 @@ body {
 }
 
 .rezept-personen {
-  font-size: 0.9rem; color: var(--text-gedimmt);
-  font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.portionen-btn {
+  width: 30px; height: 30px;
+  background: var(--bg-2); border: 2px solid var(--linie);
+  border-radius: 50%; color: var(--gold);
+  font-size: 1.1rem; font-weight: 700;
+  cursor: pointer; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.portionen-btn:hover { background: rgba(212,175,55,0.1); border-color: var(--gold); }
+.portionen-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.portionen-input {
+  width: 44px;
+  text-align: center;
+  background: var(--bg-2); border: 2px solid var(--linie);
+  border-radius: var(--r-sm);
+  color: var(--text-hell); font-size: 1rem; font-weight: 700;
+  font-family: 'Outfit', system-ui, sans-serif;
+  padding: 4px 2px;
+  -moz-appearance: textfield;
+}
+.portionen-input::-webkit-inner-spin-button,
+.portionen-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.portionen-input:focus { outline: none; border-color: var(--gold); }
+
+.portionen-label {
+  font-size: 0.9rem; color: var(--text-gedimmt); font-weight: 600;
 }
 
 .rezept-varianten { display: flex; gap: 8px; flex-wrap: wrap; }

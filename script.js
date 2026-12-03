@@ -48,8 +48,10 @@ let listenQuellenFilter  = 'alle';   // Liste: 'alle' | 'standard' | 'eigen'
 let bearbeitungsGericht  = null;     // Name des Gerichts im Edit-Modus, sonst null
 let loeschBestaetigungTimer = null;
 let loeschAktiverBtn     = null;
-let aktuelleVariante     = null;
-let rezepte              = {};
+let aktuelleVariante          = null;
+let rezepte                   = {};
+let aktuellePersonen          = 2;
+let aktuellesRezeptZutaten    = [];
 
 let aktuelleFilter = {
   zeit:        'egal',
@@ -718,7 +720,7 @@ function liste_aufbauen(suchbegriff) {
       : '';
     const nameEscaped = escapeHtml(g.name);
     return (
-      '<div class="gericht-karte">' +
+      '<div class="gericht-karte" tabindex="0" role="button" data-name="' + nameEscaped + '">' +
         '<div class="gericht-karte-akzent" style="background:' + farbe + '"></div>' +
         '<div class="gericht-karte-inhalt">' +
           '<div class="gericht-karte-name">' + nameEscaped + eigenLabel + '</div>' +
@@ -748,6 +750,22 @@ function liste_aufbauen(suchbegriff) {
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
       gericht_loeschen_klick(this);
+    });
+  });
+
+  grid.querySelectorAll('.gericht-karte').forEach(function (karte) {
+    karte.addEventListener('click', function () {
+      var name = this.dataset.name;
+      var gericht = alleGerichte.find(function (g) { return g.name === name; });
+      if (gericht) rezept_screen_zeigen(gericht);
+    });
+    karte.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        var name = this.dataset.name;
+        var gericht = alleGerichte.find(function (g) { return g.name === name; });
+        if (gericht) rezept_screen_zeigen(gericht);
+      }
     });
   });
 }
@@ -1024,6 +1042,46 @@ function formular_zuruecksetzen() {
    15. REZEPT-SCREEN
    ------------------------------------------------------------- */
 
+var BRUECHE_WERTE = {
+  '½': 0.5,   '¼': 0.25,  '¾': 0.75,
+  '⅓': 1/3,  '⅔': 2/3,
+  '⅕': 0.2,  '⅖': 0.4,  '⅗': 0.6,  '⅘': 0.8,
+  '⅙': 1/6,  '⅚': 5/6,
+  '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875
+};
+
+function zahl_formatieren(wert) {
+  if (wert >= 10) return String(Math.round(wert));
+  var gerundet = Math.round(wert * 10) / 10;
+  var ganz     = Math.floor(gerundet);
+  var rest     = Math.round((gerundet - ganz) * 10);
+  if (rest === 5) return ganz === 0 ? '½' : ganz + '½';
+  if (rest === 0) return String(ganz);
+  return String(gerundet).replace('.', ',');
+}
+
+function zutat_skalieren(zutat, faktor) {
+  if (faktor === 1) return zutat;
+  var bereichReg = /^(\d+(?:[,.]\d+)?)\s*([–\-])\s*(\d+(?:[,.]\d+)?)/;
+  var m = zutat.match(bereichReg);
+  if (m) {
+    var z1 = parseFloat(m[1].replace(',', '.')) * faktor;
+    var z2 = parseFloat(m[3].replace(',', '.')) * faktor;
+    return zahl_formatieren(z1) + m[2] + zahl_formatieren(z2) + zutat.slice(m[0].length);
+  }
+  var bruchReg = /^([½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/;
+  var mb = zutat.match(bruchReg);
+  if (mb) {
+    return zahl_formatieren((BRUECHE_WERTE[mb[1]] || 0) * faktor) + zutat.slice(mb[1].length);
+  }
+  var zahlReg = /^(\d+(?:[,.]\d+)?)/;
+  var mz = zutat.match(zahlReg);
+  if (mz) {
+    return zahl_formatieren(parseFloat(mz[1].replace(',', '.')) * faktor) + zutat.slice(mz[1].length);
+  }
+  return zutat;
+}
+
 function chefkoch_url(name, variante) {
   var suchbegriff = name;
   if (variante === 'fisch')            suchbegriff += ' Fisch';
@@ -1046,6 +1104,9 @@ function rezept_screen_zeigen(gericht) {
 }
 
 function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
+  aktuellePersonen = 2;
+  aktuellesRezeptZutaten = rezeptDaten.zutaten;
+
   const variantenReihenfolge = ['fleisch', 'fisch', 'vegetarisch', 'vegan'];
   const variantenLabel = { fleisch: 'Fleisch', fisch: 'Fisch', vegetarisch: 'Vegetarisch', vegan: 'Vegan' };
   const verfuegbar = variantenReihenfolge.filter(function (v) {
@@ -1104,7 +1165,12 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
       '<div class="rezept-meta-item"><span>💰</span><span>' + gericht.preis + ' CHF</span></div>' +
       '<div class="rezept-meta-item"><span>🍳</span><span>' + escapeHtml(zubText) + '</span></div>' +
     '</div>' +
-    '<p class="rezept-personen">Für 2 Personen</p>' +
+    '<div class="rezept-personen">' +
+      '<button type="button" class="portionen-btn" id="portionen-minus">&#8722;</button>' +
+      '<input type="number" id="portionen-zahl" class="portionen-input" value="' + aktuellePersonen + '" min="1" max="12">' +
+      '<button type="button" class="portionen-btn" id="portionen-plus">+</button>' +
+      '<span class="portionen-label">Personen</span>' +
+    '</div>' +
     chipsHtml +
     variantenBoxHtml +
     '<p class="rezept-section-titel">Zutaten</p>' +
@@ -1127,6 +1193,33 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
       var link = document.getElementById('rezept-chefkoch-link');
       if (link) link.href = chefkoch_url(gericht.name, aktuelleVariante);
     });
+  });
+
+  var porMinus = container.querySelector('#portionen-minus');
+  var porPlus  = container.querySelector('#portionen-plus');
+  var porInput = container.querySelector('#portionen-zahl');
+
+  function portionen_setzen(wert) {
+    wert = Math.max(1, Math.min(12, wert));
+    aktuellePersonen = wert;
+    porInput.value   = wert;
+    var faktor = aktuellePersonen / 2;
+    container.querySelectorAll('.rezept-zutat').forEach(function (li, i) {
+      if (i < aktuellesRezeptZutaten.length) {
+        li.querySelector('.rezept-zutat-text').textContent = zutat_skalieren(aktuellesRezeptZutaten[i], faktor);
+      }
+    });
+  }
+
+  porMinus.addEventListener('click', function () { portionen_setzen(aktuellePersonen - 1); });
+  porPlus.addEventListener('click',  function () { portionen_setzen(aktuellePersonen + 1); });
+  porInput.addEventListener('input', function () {
+    var v = parseInt(this.value, 10);
+    if (!isNaN(v)) portionen_setzen(v);
+  });
+  porInput.addEventListener('change', function () {
+    var v = parseInt(this.value, 10);
+    portionen_setzen(isNaN(v) ? 1 : v);
   });
 
   document.getElementById('btn-rezept-startseite').addEventListener('click', zur_startseite_navigieren);
