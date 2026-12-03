@@ -1339,6 +1339,22 @@ body {
 .kalender-entfernen-btn:hover { color: var(--rot); }
 .kalender-entfernen-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 
+.kalender-drehen-btn {
+  flex-shrink: 0;
+  font-size: 0.65rem; font-weight: 700;
+  color: rgba(212,175,55,0.5);
+  background: none;
+  border: 1px solid rgba(212,175,55,0.18);
+  cursor: pointer; padding: 1px 5px; border-radius: 3px;
+  line-height: 1.4; transition: all 0.2s;
+}
+.kalender-drehen-btn:hover {
+  color: var(--gold);
+  border-color: rgba(212,175,55,0.5);
+  background: rgba(212,175,55,0.07);
+}
+.kalender-drehen-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
 /* -------------------------------------------------------------
    22. KALENDER-OVERLAY
    ------------------------------------------------------------- */

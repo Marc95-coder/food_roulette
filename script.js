@@ -68,6 +68,7 @@ var wakeLockSentinel   = null;
 var wakeLockEinstellung = true;
 
 var kalenderWocheStart        = null;
+var kalenderZiel              = null;
 var kalenderOverlayGericht    = null;
 var kalenderOverlayDatum      = null;
 var kalenderOverlayMahlzeit   = 'abend';
@@ -302,6 +303,9 @@ function wakelock_freigeben() {
 function screen_wechseln(id, ausVerlauf) {
   const vonStart  = aktuellerScreen === 'start';
   const vonRezept = aktuellerScreen === 'rezept';
+  if (aktuellerScreen === 'ergebnis' && id !== 'ergebnis' && id !== 'rad') {
+    kalenderZiel = null;
+  }
   document.querySelectorAll('.screen').forEach(function (s) {
     s.classList.remove('aktiv');
   });
@@ -481,7 +485,21 @@ function button_listener_registrieren() {
   /* ---- Ergebnis-Screen ---- */
 
   document.getElementById('btn-nehme-ich').addEventListener('click', function () {
-    if (letztesErgebnis) {
+    if (kalenderZiel && letztesErgebnis) {
+      var plan = essensplan_lesen();
+      if (!plan[kalenderZiel.datum]) plan[kalenderZiel.datum] = { morgen: null, mittag: null, abend: null };
+      plan[kalenderZiel.datum][kalenderZiel.mahlzeit] = { name: letztesErgebnis.name, variante: null, personen: 2 };
+      essensplan_speichern(plan);
+      var kzTeile  = kalenderZiel.datum.split('-');
+      var kzDatObj = new Date(parseInt(kzTeile[0]), parseInt(kzTeile[1]) - 1, parseInt(kzTeile[2]));
+      kalenderWocheStart = woche_start_berechnen(kzDatObj);
+      var kzTagText  = tag_bezeichnung(kzDatObj);
+      var kzMhlLabel = { morgen: 'Morgen', mittag: 'Mittag', abend: 'Abend' }[kalenderZiel.mahlzeit];
+      kalenderZiel = null;
+      kalender_aufbauen();
+      screen_wechseln('kalender');
+      kalender_bestaetigung_zeigen('Eingetragen: ' + kzTagText + ', ' + kzMhlLabel);
+    } else if (letztesErgebnis) {
       rezept_screen_zeigen(letztesErgebnis);
     } else {
       zur_startseite_navigieren();
@@ -646,6 +664,15 @@ function ergebnis_zeigen(gericht) {
   }
 
   ergebnis_praef_aktualisieren();
+  var btnNehme = document.getElementById('btn-nehme-ich');
+  if (kalenderZiel) {
+    var kzTeile  = kalenderZiel.datum.split('-');
+    var kzDat    = new Date(parseInt(kzTeile[0]), parseInt(kzTeile[1]) - 1, parseInt(kzTeile[2]));
+    var kzLabels = { morgen: 'Morgen', mittag: 'Mittag', abend: 'Abend' };
+    btnNehme.textContent = 'Eintragen für ' + tag_bezeichnung(kzDat) + ', ' + kzLabels[kalenderZiel.mahlzeit];
+  } else {
+    btnNehme.textContent = 'Das nehme ich ✓';
+  }
   screen_wechseln('ergebnis');
 }
 
@@ -1874,6 +1901,8 @@ function kalender_aufbauen() {
           ' data-datum="' + escapeHtml(datumStr) + '" data-mahlzeit="' + mahlzeit + '">&times;</button>';
       } else {
         html += '<span class="kalender-mahlzeit-frei">frei</span>';
+        html += '<button type="button" class="kalender-drehen-btn"' +
+          ' data-datum="' + escapeHtml(datumStr) + '" data-mahlzeit="' + mahlzeit + '">Drehen</button>';
       }
       html += '</div>';
     });
@@ -1903,6 +1932,17 @@ function kalender_aufbauen() {
         essensplan_speichern(p);
       }
       kalender_aufbauen();
+    });
+  });
+
+  container.querySelectorAll('.kalender-drehen-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      kalenderZiel    = { datum: this.dataset.datum, mahlzeit: this.dataset.mahlzeit };
+      letzterModus    = 'ueberrasch';
+      letztesErgebnis = null;
+      var gesp  = gesperrt_lesen();
+      var basis = alleGerichte.filter(function (g) { return !gesp.includes(g.name); });
+      rad_starten(basis);
     });
   });
 }
@@ -2006,6 +2046,60 @@ function kalender_bestaetigung_zeigen(text) {
   }, 2000);
 }
 
+function kalender_woche_auf_einkaufsliste() {
+  var heute         = datum_zu_string(new Date());
+  var plan          = essensplan_lesen();
+  var anzahl        = 0;
+  var neueEintraege = [];
+  var gruppenNamen  = [];
+
+  for (var i = 0; i < 7; i++) {
+    var datum    = new Date(kalenderWocheStart);
+    datum.setDate(datum.getDate() + i);
+    var datumStr = datum_zu_string(datum);
+    if (datumStr < heute) continue;
+
+    var tagesEintrag = plan[datumStr];
+    if (!tagesEintrag) continue;
+
+    ['morgen', 'mittag', 'abend'].forEach(function (mahlzeit) {
+      var eintrag = tagesEintrag[mahlzeit];
+      if (!eintrag) return;
+
+      var rezeptDaten = rezepte[eintrag.name] || null;
+      if (!rezeptDaten) {
+        var g = alleGerichte.find(function (x) { return x.name === eintrag.name; });
+        if (g && g.rezeptVon) rezeptDaten = rezepte[g.rezeptVon] || null;
+      }
+      if (!rezeptDaten || !rezeptDaten.zutaten || rezeptDaten.zutaten.length === 0) return;
+
+      var faktor      = (eintrag.personen || 2) / 2;
+      var skaliert    = rezeptDaten.zutaten.map(function (z) { return zutat_skalieren(z, faktor); });
+      var tagText     = tag_bezeichnung(datum);
+      var gruppenname = eintrag.name + ' (' + tagText + ')';
+
+      if (gruppenNamen.indexOf(gruppenname) < 0) gruppenNamen.push(gruppenname);
+      skaliert.forEach(function (text) {
+        neueEintraege.push({ id: einkauf_id_erstellen(), text: text, erledigt: false, gericht: gruppenname });
+      });
+      anzahl++;
+    });
+  }
+
+  if (anzahl === 0) {
+    kalender_bestaetigung_zeigen('Keine Rezepte in dieser Woche');
+    return;
+  }
+
+  var l = einkaufsliste_lesen().filter(function (e) { return gruppenNamen.indexOf(e.gericht) < 0; });
+  neueEintraege.forEach(function (item) { l.push(item); });
+  einkaufsliste_speichern(l);
+  einkaufsliste_badge_aktualisieren();
+  if (aktuellerScreen === 'einkaufsliste') einkaufsliste_aufbauen();
+
+  kalender_bestaetigung_zeigen(anzahl + (anzahl === 1 ? ' Gericht' : ' Gerichte') + ' auf der Einkaufsliste');
+}
+
 function kalender_listener_registrieren() {
   document.getElementById('kalender-zurueck-btn').addEventListener('click', function () {
     kalenderWocheStart.setDate(kalenderWocheStart.getDate() - 7);
@@ -2021,6 +2115,8 @@ function kalender_listener_registrieren() {
     kalenderWocheStart = woche_start_berechnen(new Date());
     kalender_aufbauen();
   });
+
+  document.getElementById('kalender-woche-einkaufsliste-btn').addEventListener('click', kalender_woche_auf_einkaufsliste);
 
   document.getElementById('kalender-overlay-tage').addEventListener('click', function (e) {
     var btn = e.target.closest('.kalender-tag-btn');
