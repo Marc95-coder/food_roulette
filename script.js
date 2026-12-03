@@ -15,6 +15,7 @@ const KUECHE_FARBEN = {
   'indisch':       '#7A5200',
   'mediterran':    '#1A4A5A',
   'amerikanisch':  '#1A3A5A',
+  'französisch':   '#1A2860',
   'allgemein':     '#3A3540'
 };
 
@@ -26,6 +27,7 @@ const KUECHE_EMOJIS = {
   'indisch':       '🍛',
   'mediterran':    '🫒',
   'amerikanisch':  '🍔',
+  'französisch':   '🇫🇷',
   'allgemein':     '🍽️'
 };
 
