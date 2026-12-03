@@ -959,3 +959,129 @@ body {
   text-align: center; padding: 24px 0;
   line-height: 1.6;
 }
+
+/* -------------------------------------------------------------
+   15b. NAV-BADGE
+   ------------------------------------------------------------- */
+.nav-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px;
+  background: var(--rot); color: #fff;
+  border-radius: 999px;
+  font-size: 0.7rem; font-weight: 800;
+  margin-left: 5px; padding: 0 4px;
+  vertical-align: middle; line-height: 1;
+}
+
+/* -------------------------------------------------------------
+   16. SCREEN 8 – EINKAUFSLISTE
+   ------------------------------------------------------------- */
+#screen-einkaufsliste { background: var(--bg); }
+#screen-einkaufsliste .inhalt {
+  display: flex; flex-direction: column; gap: 20px;
+  padding-top: 24px;
+}
+
+.einkauf-eingabe-zeile { display: flex; gap: 10px; align-items: center; }
+.einkauf-eingabe-zeile input {
+  flex: 1; padding: 10px 14px;
+  border: 2px solid var(--linie); border-radius: var(--r-sm);
+  font-size: 0.95rem; font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--bg-2); color: var(--text-hell);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.einkauf-eingabe-zeile input::placeholder { color: var(--text-gedimmt); }
+.einkauf-eingabe-zeile input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(212,175,55,0.1); }
+
+.einkauf-gruppe { margin-bottom: 16px; }
+
+.einkauf-gruppe-name {
+  font-size: 0.75rem; font-weight: 800;
+  color: var(--gold); letter-spacing: 0.5px; text-transform: uppercase;
+  margin-bottom: 4px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.einkauf-eintrag {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(212,175,55,0.07);
+}
+.einkauf-eintrag:last-child { border-bottom: none; }
+
+.einkauf-checkbox-label {
+  display: flex; align-items: center; flex-shrink: 0; cursor: pointer;
+}
+.einkauf-checkbox {
+  position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;
+}
+.einkauf-checkbox-custom {
+  width: 20px; height: 20px; flex-shrink: 0;
+  border: 2px solid rgba(212,175,55,0.4); border-radius: 5px;
+  background: var(--bg-2); transition: all 0.18s;
+  display: flex; align-items: center; justify-content: center;
+}
+.einkauf-checkbox:checked + .einkauf-checkbox-custom {
+  background: var(--gold); border-color: var(--gold);
+}
+.einkauf-checkbox:checked + .einkauf-checkbox-custom::after {
+  content: ''; display: block;
+  width: 5px; height: 9px;
+  border-right: 2.5px solid #111; border-bottom: 2.5px solid #111;
+  transform: rotate(45deg); margin-top: -3px;
+}
+.einkauf-checkbox:focus-visible + .einkauf-checkbox-custom {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+
+.einkauf-text {
+  flex: 1; min-width: 0; font-size: 0.95rem; color: var(--text-hell);
+  line-height: 1.4; word-break: break-word;
+}
+.einkauf-eintrag.erledigt .einkauf-text {
+  color: var(--text-gedimmt); text-decoration: line-through;
+}
+
+.einkauf-links { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+
+.einkauf-shop-link {
+  font-size: 0.72rem; font-weight: 600;
+  color: var(--gold); text-decoration: none;
+  padding: 2px 7px;
+  border: 1px solid rgba(212,175,55,0.35); border-radius: 999px;
+  transition: background 0.2s; white-space: nowrap;
+}
+.einkauf-shop-link:hover { background: rgba(212,175,55,0.12); }
+
+.einkauf-entfernen-btn {
+  font-size: 0.72rem; font-weight: 600; color: var(--text-gedimmt);
+  background: none; border: none; cursor: pointer;
+  padding: 2px 6px; border-radius: var(--r-sm);
+  transition: color 0.2s; flex-shrink: 0; white-space: nowrap;
+}
+.einkauf-entfernen-btn:hover { color: var(--rot); }
+.einkauf-entfernen-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.einkauf-aktionen { display: flex; flex-direction: column; gap: 10px; }
+.einkauf-aktionen .btn { width: 100%; }
+#einkauf-loeschen-btn.loeschen-bestaetigung {
+  border-color: var(--rot); color: #fff; background: var(--rot);
+}
+
+.einkauf-leer {
+  color: var(--text-gedimmt); font-size: 0.95rem;
+  text-align: center; padding: 32px 0; line-height: 1.6;
+}
+
+.btn-einkaufsliste {
+  background: transparent; color: var(--gold);
+  border: 2px solid var(--gold); padding: 10px 20px;
+  border-radius: 999px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.95rem; font-weight: 700; cursor: pointer; width: 100%;
+  transition: all 0.2s;
+}
+.btn-einkaufsliste:hover:not(:disabled) { background: rgba(212,175,55,0.1); }
+.btn-einkaufsliste.bestaetigt { background: rgba(212,175,55,0.15); color: var(--gold-hell); }
+.btn-einkaufsliste:disabled { opacity: 0.6; cursor: default; }
+.btn-einkaufsliste:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }

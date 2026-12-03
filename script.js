@@ -61,6 +61,9 @@ let aktuelleFilter = {
   zubereitung: ['kochen', 'bestellen']
 };
 
+var einkaufLoeschenBestaetigung = false;
+var einkaufLoeschenTimer        = null;
+
 
 /* -------------------------------------------------------------
    3. INITIALISIERUNG
@@ -88,6 +91,8 @@ document.addEventListener('DOMContentLoaded', function () {
     listen_tabs_registrieren();
     button_listener_registrieren();
     formular_listener_registrieren();
+    einkaufsliste_listener_registrieren();
+    einkaufsliste_badge_aktualisieren();
     nav_aktualisieren('start');
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
@@ -262,6 +267,9 @@ function nav_link_klick(screenId) {
   } else if (screenId === 'hinzufuegen') {
     formular_zuruecksetzen();
     screen_wechseln('hinzufuegen');
+  } else if (screenId === 'einkaufsliste') {
+    einkaufsliste_aufbauen();
+    screen_wechseln('einkaufsliste');
   }
   nav_dropdown_schliessen();
 }
@@ -300,6 +308,16 @@ function button_listener_registrieren() {
       loeschen_btn_zuruecksetzen(loeschAktiverBtn);
       if (loeschBestaetigungTimer) { clearTimeout(loeschBestaetigungTimer); loeschBestaetigungTimer = null; }
       loeschAktiverBtn = null;
+    }
+    if (einkaufLoeschenBestaetigung) {
+      var eBtn = document.getElementById('einkauf-loeschen-btn');
+      if (eBtn) {
+        clearTimeout(einkaufLoeschenTimer);
+        einkaufLoeschenTimer = null;
+        einkaufLoeschenBestaetigung = false;
+        eBtn.textContent = 'Alles löschen';
+        eBtn.classList.remove('loeschen-bestaetigung');
+      }
     }
   });
 
@@ -1175,6 +1193,7 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
     variantenBoxHtml +
     '<p class="rezept-section-titel">Zutaten</p>' +
     '<ul class="rezept-zutaten-liste">' + zutatenHtml + '</ul>' +
+    '<button type="button" id="btn-zutaten-einkaufsliste" class="btn-einkaufsliste">Zutaten auf die Einkaufsliste</button>' +
     '<p class="rezept-section-titel">Zubereitung</p>' +
     '<ol class="rezept-schritte-liste">' + schritteHtml + '</ol>' +
     '<div class="rezept-buttons">' +
@@ -1194,6 +1213,24 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
       if (link) link.href = chefkoch_url(gericht.name, aktuelleVariante);
     });
   });
+
+  var einkaufBtn = container.querySelector('#btn-zutaten-einkaufsliste');
+  if (einkaufBtn) {
+    einkaufBtn.addEventListener('click', function () {
+      var faktor = aktuellePersonen / 2;
+      var skaliert = aktuellesRezeptZutaten.map(function (z) { return zutat_skalieren(z, faktor); });
+      zutaten_auf_einkaufsliste(gericht.name, skaliert);
+      var btn = this;
+      btn.textContent = 'Auf der Einkaufsliste';
+      btn.classList.add('bestaetigt');
+      btn.disabled = true;
+      setTimeout(function () {
+        btn.textContent = 'Zutaten auf die Einkaufsliste';
+        btn.classList.remove('bestaetigt');
+        btn.disabled = false;
+      }, 2000);
+    });
+  }
 
   var porMinus = container.querySelector('#portionen-minus');
   var porPlus  = container.querySelector('#portionen-plus');
@@ -1247,4 +1284,215 @@ function rezept_ohne_daten_zeigen(container, gericht) {
 
   container.innerHTML = '<h2 class="rezept-titel">' + escapeHtml(gericht.name) + '</h2>' + aktionHtml;
   document.getElementById('btn-rezept-startseite').addEventListener('click', zur_startseite_navigieren);
+}
+
+
+/* -------------------------------------------------------------
+   16. EINKAUFSLISTE
+   ------------------------------------------------------------- */
+
+function einkaufsliste_lesen() {
+  try {
+    var d = localStorage.getItem('einkaufsliste');
+    return d ? JSON.parse(d) : [];
+  } catch (e) { return []; }
+}
+
+function einkaufsliste_speichern(liste) {
+  localStorage.setItem('einkaufsliste', JSON.stringify(liste));
+}
+
+function einkauf_id_erstellen() {
+  return Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+}
+
+function einkaufsliste_badge_aktualisieren() {
+  var offen = einkaufsliste_lesen().filter(function (e) { return !e.erledigt; }).length;
+  document.querySelectorAll('.nav-badge-einkauf').forEach(function (el) {
+    if (offen > 0) {
+      el.textContent = offen;
+      el.classList.remove('versteckt');
+    } else {
+      el.textContent = '';
+      el.classList.add('versteckt');
+    }
+  });
+}
+
+function suchbegriff_bereinigen(text) {
+  var t = text.trim();
+  t = t.replace(/^[0-9½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞][0-9½¼¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞0-9,.\-–— ]*/u, '');
+  t = t.replace(/^(g|kg|dl|cl|ml|l|EL|TL|Prise|Dosen?|Bund|St[uü]ck|Stk|Packung|Pkg|Tassen?|oz)\.?\s+/iu, '');
+  return t.trim();
+}
+
+function einkaufsliste_aufbauen() {
+  var container = document.getElementById('einkauf-liste-container');
+  var liste = einkaufsliste_lesen();
+
+  if (liste.length === 0) {
+    container.innerHTML = '<p class="einkauf-leer">Deine Einkaufsliste ist leer. Füge Zutaten aus einem Rezept hinzu.</p>';
+    return;
+  }
+
+  var gruppen = {};
+  var reihenfolge = [];
+  liste.forEach(function (eintrag) {
+    var key = eintrag.gericht || 'Sonstiges';
+    if (!gruppen[key]) { gruppen[key] = []; reihenfolge.push(key); }
+    gruppen[key].push(eintrag);
+  });
+  reihenfolge.sort(function (a, b) {
+    if (a === 'Sonstiges') return 1;
+    if (b === 'Sonstiges') return -1;
+    return 0;
+  });
+
+  var html = '';
+  reihenfolge.forEach(function (gruppenname) {
+    html += '<div class="einkauf-gruppe">';
+    html += '<p class="einkauf-gruppe-name">' + escapeHtml(gruppenname) + '</p>';
+    gruppen[gruppenname].forEach(function (eintrag) {
+      var suchbegriff = encodeURIComponent(suchbegriff_bereinigen(eintrag.text));
+      var shopLinks = !eintrag.erledigt
+        ? '<a href="https://www.migros.ch/de/search?query=' + suchbegriff + '" target="_blank" rel="noopener" class="einkauf-shop-link">Migros</a>' +
+          '<a href="https://www.coop.ch/de/search/?text=' + suchbegriff + '" target="_blank" rel="noopener" class="einkauf-shop-link">Coop</a>'
+        : '';
+      html +=
+        '<div class="einkauf-eintrag' + (eintrag.erledigt ? ' erledigt' : '') + '" data-id="' + escapeHtml(eintrag.id) + '">' +
+          '<label class="einkauf-checkbox-label">' +
+            '<input type="checkbox" class="einkauf-checkbox"' + (eintrag.erledigt ? ' checked' : '') + '>' +
+            '<span class="einkauf-checkbox-custom"></span>' +
+          '</label>' +
+          '<span class="einkauf-text">' + escapeHtml(eintrag.text) + '</span>' +
+          '<div class="einkauf-links">' + shopLinks + '</div>' +
+          '<button type="button" class="einkauf-entfernen-btn" data-id="' + escapeHtml(eintrag.id) + '">Entfernen</button>' +
+        '</div>';
+    });
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+
+  container.querySelectorAll('.einkauf-checkbox').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      var id = this.closest('.einkauf-eintrag').dataset.id;
+      var l = einkaufsliste_lesen();
+      var idx = l.findIndex(function (e) { return e.id === id; });
+      if (idx >= 0) {
+        l[idx].erledigt = this.checked;
+        einkaufsliste_speichern(l);
+        einkaufsliste_aufbauen();
+        einkaufsliste_badge_aktualisieren();
+      }
+    });
+  });
+
+  container.querySelectorAll('.einkauf-entfernen-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = this.dataset.id;
+      einkaufsliste_speichern(einkaufsliste_lesen().filter(function (e) { return e.id !== id; }));
+      einkaufsliste_aufbauen();
+      einkaufsliste_badge_aktualisieren();
+    });
+  });
+}
+
+function einkaufsliste_manuell_hinzufuegen() {
+  var input = document.getElementById('einkauf-eingabe');
+  var text = input.value.trim();
+  if (!text) return;
+  var l = einkaufsliste_lesen();
+  l.push({ id: einkauf_id_erstellen(), text: text, erledigt: false, gericht: '' });
+  einkaufsliste_speichern(l);
+  input.value = '';
+  einkaufsliste_aufbauen();
+  einkaufsliste_badge_aktualisieren();
+}
+
+function zutaten_auf_einkaufsliste(gerichtName, zutatenTexte) {
+  var l = einkaufsliste_lesen().filter(function (e) { return e.gericht !== gerichtName; });
+  zutatenTexte.forEach(function (text) {
+    l.push({ id: einkauf_id_erstellen(), text: text, erledigt: false, gericht: gerichtName });
+  });
+  einkaufsliste_speichern(l);
+  einkaufsliste_badge_aktualisieren();
+  if (aktuellerScreen === 'einkaufsliste') einkaufsliste_aufbauen();
+}
+
+function einkaufsliste_teilen() {
+  var offen = einkaufsliste_lesen().filter(function (e) { return !e.erledigt; });
+  if (offen.length === 0) return;
+
+  var gruppen = {};
+  var reihenfolge = [];
+  offen.forEach(function (e) {
+    var key = e.gericht || 'Sonstiges';
+    if (!gruppen[key]) { gruppen[key] = []; reihenfolge.push(key); }
+    gruppen[key].push(e.text);
+  });
+  reihenfolge.sort(function (a, b) {
+    if (a === 'Sonstiges') return 1;
+    if (b === 'Sonstiges') return -1;
+    return 0;
+  });
+
+  var text = 'Einkaufsliste\n\n';
+  reihenfolge.forEach(function (name) {
+    text += name + '\n';
+    gruppen[name].forEach(function (t) { text += '- ' + t + '\n'; });
+    text += '\n';
+  });
+  text = text.trim();
+
+  if (navigator.share) {
+    navigator.share({ title: 'Einkaufsliste', text: text }).catch(function () {});
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+}
+
+function einkaufsliste_loeschen_klick() {
+  var btn = document.getElementById('einkauf-loeschen-btn');
+  if (einkaufLoeschenBestaetigung) {
+    clearTimeout(einkaufLoeschenTimer);
+    einkaufLoeschenTimer = null;
+    einkaufLoeschenBestaetigung = false;
+    btn.textContent = 'Alles löschen';
+    btn.classList.remove('loeschen-bestaetigung');
+    einkaufsliste_speichern([]);
+    einkaufsliste_aufbauen();
+    einkaufsliste_badge_aktualisieren();
+  } else {
+    einkaufLoeschenBestaetigung = true;
+    btn.textContent = 'Wirklich alles löschen?';
+    btn.classList.add('loeschen-bestaetigung');
+    einkaufLoeschenTimer = setTimeout(function () {
+      einkaufLoeschenBestaetigung = false;
+      btn.textContent = 'Alles löschen';
+      btn.classList.remove('loeschen-bestaetigung');
+      einkaufLoeschenTimer = null;
+    }, 3000);
+  }
+}
+
+function einkaufsliste_listener_registrieren() {
+  document.getElementById('einkauf-hinzufuegen-btn').addEventListener('click', einkaufsliste_manuell_hinzufuegen);
+
+  document.getElementById('einkauf-eingabe').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') einkaufsliste_manuell_hinzufuegen();
+  });
+
+  document.getElementById('einkauf-whatsapp-btn').addEventListener('click', einkaufsliste_teilen);
+
+  document.getElementById('einkauf-erledigt-btn').addEventListener('click', function () {
+    einkaufsliste_speichern(einkaufsliste_lesen().filter(function (e) { return !e.erledigt; }));
+    einkaufsliste_aufbauen();
+    einkaufsliste_badge_aktualisieren();
+  });
+
+  document.getElementById('einkauf-loeschen-btn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    einkaufsliste_loeschen_klick();
+  });
 }

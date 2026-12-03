@@ -28,6 +28,7 @@
         <button class="nav-link" data-screen="praeferenzen">Präferenzen</button>
         <button class="nav-link" data-screen="liste">Alle Gerichte</button>
         <button class="nav-link" data-screen="hinzufuegen">Gericht hinzufügen</button>
+        <button class="nav-link" data-screen="einkaufsliste">Einkaufsliste<span class="nav-badge nav-badge-einkauf versteckt"></span></button>
         <button id="nav-hamburger" aria-label="Menü öffnen">
           <span></span><span></span><span></span>
         </button>
@@ -37,6 +38,7 @@
       <button class="nav-link-mobil" data-screen="praeferenzen">Präferenzen</button>
       <button class="nav-link-mobil" data-screen="liste">Alle Gerichte</button>
       <button class="nav-link-mobil" data-screen="hinzufuegen">Gericht hinzufügen</button>
+      <button class="nav-link-mobil" data-screen="einkaufsliste">Einkaufsliste<span class="nav-badge nav-badge-einkauf versteckt"></span></button>
     </div>
   </nav>
 
@@ -334,6 +336,25 @@
           <button type="button" id="btn-abbrechen" class="btn btn-ghost">Abbrechen</button>
         </div>
       </form>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SCREEN 8 – Einkaufsliste
+       ============================================================ -->
+  <section id="screen-einkaufsliste" class="screen">
+    <div class="inhalt">
+      <div class="einkauf-eingabe-zeile">
+        <input type="text" id="einkauf-eingabe" placeholder="Zutat manuell hinzufügen…" autocomplete="off" />
+        <button type="button" id="einkauf-hinzufuegen-btn" class="btn btn-klein">Hinzufügen</button>
+      </div>
+      <div id="einkauf-liste-container"></div>
+      <div class="einkauf-aktionen">
+        <button type="button" id="einkauf-whatsapp-btn" class="btn btn-outline">Per WhatsApp teilen</button>
+        <button type="button" id="einkauf-erledigt-btn" class="btn btn-ghost">Erledigte entfernen</button>
+        <button type="button" id="einkauf-loeschen-btn" class="btn btn-ghost">Alles löschen</button>
+      </div>
     </div>
   </section>
 
