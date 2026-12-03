@@ -1230,3 +1230,202 @@ body {
   background: var(--gold); color: var(--text-dunkel);
   border-color: var(--gold);
 }
+
+/* -------------------------------------------------------------
+   20. GERICHT-KARTE – 5. BUTTON (Kalender)
+   ------------------------------------------------------------- */
+.gericht-karte-aktionen { flex-wrap: wrap; }
+
+/* -------------------------------------------------------------
+   21. SCREEN 9 – KALENDER
+   ------------------------------------------------------------- */
+#screen-kalender { background: var(--bg); }
+
+.kalender-container {
+  max-width: 1100px; width: 100%;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.kalender-nav {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px; flex-wrap: wrap;
+}
+
+.kalender-nav-btn {
+  background: none;
+  border: 2px solid var(--linie);
+  color: var(--gold);
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  font-size: 1.1rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.kalender-nav-btn:hover { background: rgba(212,175,55,0.1); border-color: var(--gold); }
+.kalender-nav-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.kalender-woche-text {
+  flex: 1; min-width: 0;
+  font-size: 0.95rem; font-weight: 700;
+  color: var(--text-hell); text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.kalender-tage-container {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 699px) {
+  .kalender-tage-container { grid-template-columns: 1fr; }
+  .kalender-woche-text { font-size: 0.9rem; }
+}
+
+.kalender-tag-karte {
+  background: var(--bg-2);
+  border: 2px solid transparent;
+  border-radius: var(--r);
+  padding: 10px 10px 12px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+
+.kalender-tag-karte.heute {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(212,175,55,0.18);
+}
+
+.kalender-tag-karte.vergangen { opacity: 0.5; }
+
+.kalender-tag-titel {
+  font-size: 0.8rem; font-weight: 800;
+  color: var(--gold); margin-bottom: 3px;
+}
+
+.kalender-mahlzeit-zeile {
+  display: flex; align-items: center; gap: 4px;
+  min-height: 20px;
+}
+
+.kalender-mahlzeit-label {
+  font-size: 0.7rem; font-weight: 700;
+  color: var(--text-gedimmt);
+  flex-shrink: 0; width: 40px;
+}
+
+.kalender-mahlzeit-name {
+  font-size: 0.78rem; font-weight: 600;
+  color: var(--text-hell); flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer; border-radius: 3px; padding: 1px 2px;
+  transition: color 0.2s;
+}
+.kalender-mahlzeit-name:hover { color: var(--gold); }
+.kalender-mahlzeit-name:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+.kalender-mahlzeit-frei {
+  font-size: 0.75rem;
+  color: rgba(245,239,224,0.25); flex: 1;
+}
+
+.kalender-entfernen-btn {
+  flex-shrink: 0;
+  font-size: 0.72rem; font-weight: 700;
+  color: var(--text-gedimmt); background: none; border: none;
+  cursor: pointer; padding: 1px 3px; border-radius: 3px;
+  line-height: 1; transition: color 0.2s;
+}
+.kalender-entfernen-btn:hover { color: var(--rot); }
+.kalender-entfernen-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+/* -------------------------------------------------------------
+   22. KALENDER-OVERLAY
+   ------------------------------------------------------------- */
+.kalender-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 600;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+
+.kalender-overlay-box {
+  background: var(--bg-2);
+  border: 1px solid var(--linie);
+  border-radius: var(--r);
+  padding: 24px; max-width: 400px; width: 100%;
+  display: flex; flex-direction: column; gap: 16px;
+  box-shadow: var(--shadow-lg);
+}
+
+.kalender-overlay-titel {
+  font-size: 1.05rem; font-weight: 800; color: var(--text-hell);
+}
+
+.kalender-overlay-tage {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+
+.kalender-tag-btn {
+  padding: 6px 12px;
+  border: 2px solid var(--linie); border-radius: 999px;
+  font-size: 0.82rem; font-weight: 700;
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: transparent; color: var(--text-gedimmt);
+  cursor: pointer; transition: all 0.2s;
+}
+.kalender-tag-btn:hover:not(.aktiv) { border-color: var(--gold); color: var(--gold); }
+.kalender-tag-btn.aktiv { background: var(--gold); border-color: var(--gold); color: var(--text-dunkel); }
+.kalender-tag-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.kalender-datum-feld {
+  padding: 10px 14px;
+  border: 2px solid var(--linie); border-radius: var(--r-sm);
+  font-size: 0.95rem; font-family: 'Outfit', system-ui, sans-serif;
+  background: rgba(0,0,0,0.25); color: var(--text-hell);
+  width: 100%; transition: border-color 0.2s;
+  color-scheme: dark;
+}
+.kalender-datum-feld:focus { outline: none; border-color: var(--gold); }
+
+.kalender-overlay-mahlzeit { display: flex; gap: 8px; }
+
+.kalender-mahlzeit-btn {
+  flex: 1; padding: 8px 10px;
+  border: 2px solid var(--linie); border-radius: 999px;
+  font-size: 0.88rem; font-weight: 700;
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: transparent; color: var(--text-gedimmt);
+  cursor: pointer; transition: all 0.2s;
+}
+.kalender-mahlzeit-btn:hover:not(.aktiv) { border-color: var(--gold); color: var(--gold); }
+.kalender-mahlzeit-btn.aktiv { background: var(--gold); border-color: var(--gold); color: var(--text-dunkel); }
+.kalender-mahlzeit-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.kalender-overlay-ersetzt {
+  font-size: 0.85rem; font-weight: 600;
+  color: #E0A040;
+  background: rgba(142,27,46,0.1);
+  border: 1px solid rgba(142,27,46,0.25);
+  border-radius: var(--r-sm); padding: 8px 12px;
+}
+
+.kalender-overlay-aktionen { display: flex; gap: 10px; }
+.kalender-overlay-aktionen .btn { flex: 1; }
+
+/* -------------------------------------------------------------
+   23. KALENDER-TOAST
+   ------------------------------------------------------------- */
+.kalender-bestaetigung {
+  position: fixed;
+  bottom: 28px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold); color: var(--text-dunkel);
+  font-size: 0.9rem; font-weight: 700;
+  padding: 11px 24px; border-radius: 999px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  z-index: 700; white-space: nowrap;
+  animation: fade-in 0.2s ease;
+  pointer-events: none;
+}

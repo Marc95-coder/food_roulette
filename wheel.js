@@ -8,7 +8,7 @@
    - zeichneMiniRad(canvas)  (Logo in der Navigationsleiste)
    ========================================================== */
 
-const DAUER    = 4800; // Gesamtdauer der Animation in ms
+const DAUER    = 3800; // Gesamtdauer der Animation in ms
 const GROESSE  = 500;  // Zeichenflaeche in CSS-Pixeln
 
 // Radien (CSS-Pixel, Mittelpunkt 250/250, Segmentradius 220)

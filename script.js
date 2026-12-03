@@ -67,6 +67,12 @@ var einkaufLoeschenTimer        = null;
 var wakeLockSentinel   = null;
 var wakeLockEinstellung = true;
 
+var kalenderWocheStart        = null;
+var kalenderOverlayGericht    = null;
+var kalenderOverlayDatum      = null;
+var kalenderOverlayMahlzeit   = 'abend';
+var kalenderBestaetigungTimer = null;
+
 
 /* -------------------------------------------------------------
    3. INITIALISIERUNG
@@ -96,6 +102,7 @@ document.addEventListener('DOMContentLoaded', function () {
     formular_listener_registrieren();
     einkaufsliste_listener_registrieren();
     einkaufsliste_badge_aktualisieren();
+    kalender_listener_registrieren();
     nav_aktualisieren('start');
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
@@ -361,6 +368,10 @@ function nav_link_klick(screenId) {
   } else if (screenId === 'einkaufsliste') {
     einkaufsliste_aufbauen();
     screen_wechseln('einkaufsliste');
+  } else if (screenId === 'kalender') {
+    if (!kalenderWocheStart) kalenderWocheStart = woche_start_berechnen(new Date());
+    kalender_aufbauen();
+    screen_wechseln('kalender');
   }
   nav_dropdown_schliessen();
 }
@@ -478,6 +489,12 @@ function button_listener_registrieren() {
   });
 
   document.getElementById('btn-nochmal-ergebnis').addEventListener('click', nochmal_wuerfeln);
+
+  document.getElementById('btn-kalender-ergebnis').addEventListener('click', function () {
+    if (!letztesErgebnis) return;
+    var variante = (aktuelleFilter.ernaehrung !== 'egal') ? aktuelleFilter.ernaehrung : null;
+    kalender_overlay_oeffnen(letztesErgebnis.name, variante, 2);
+  });
 
   document.getElementById('btn-teilen-ergebnis').addEventListener('click', function () {
     if (letztesErgebnis) gericht_teilen(letztesErgebnis.name);
@@ -920,6 +937,7 @@ function liste_aufbauen(suchbegriff) {
           '<button class="gericht-aktion-btn gericht-gesperrt-btn' + (istGesp ? ' aktiv' : '') + '" data-name="' + nameEscaped + '" title="Mag ich nicht">✕</button>' +
           '<button class="gericht-aktion-btn gericht-bearbeiten-btn" data-name="' + nameEscaped + '">Bearbeiten</button>' +
           '<button class="gericht-aktion-btn gericht-loeschen-btn" data-name="' + nameEscaped + '">Löschen</button>' +
+          '<button class="gericht-aktion-btn gericht-kalender-btn" data-name="' + nameEscaped + '">Kalender</button>' +
         '</div>' +
       '</div>'
     );
@@ -952,6 +970,14 @@ function liste_aufbauen(suchbegriff) {
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
       gericht_loeschen_klick(this);
+    });
+  });
+
+  grid.querySelectorAll('.gericht-kalender-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var variante = (aktuelleFilter.ernaehrung !== 'egal') ? aktuelleFilter.ernaehrung : null;
+      kalender_overlay_oeffnen(this.dataset.name, variante, 2);
     });
   });
 
@@ -1308,21 +1334,21 @@ function chefkoch_url(name, variante) {
   return 'https://www.chefkoch.de/rs/s0/' + encodeURIComponent(suchbegriff) + '/Rezepte.html';
 }
 
-function rezept_screen_zeigen(gericht) {
+function rezept_screen_zeigen(gericht, initialVariante, initialPersonen) {
   const rezeptDaten = rezepte[gericht.name]
     || (gericht.rezeptVon ? rezepte[gericht.rezeptVon] : null)
     || null;
   const container = document.getElementById('rezept-inhalt');
   if (rezeptDaten) {
-    rezept_mit_daten_zeigen(container, gericht, rezeptDaten);
+    rezept_mit_daten_zeigen(container, gericht, rezeptDaten, initialVariante, initialPersonen);
   } else {
     rezept_ohne_daten_zeigen(container, gericht);
   }
   screen_wechseln('rezept');
 }
 
-function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
-  aktuellePersonen = 2;
+function rezept_mit_daten_zeigen(container, gericht, rezeptDaten, initialVariante, initialPersonen) {
+  aktuellePersonen = initialPersonen || 2;
   aktuellesRezeptZutaten = rezeptDaten.zutaten;
 
   const variantenReihenfolge = ['fleisch', 'fisch', 'vegetarisch', 'vegan'];
@@ -1332,7 +1358,9 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
   });
 
   if (verfuegbar.length > 0) {
-    if (aktuelleFilter.ernaehrung !== 'egal' && verfuegbar.includes(aktuelleFilter.ernaehrung)) {
+    if (initialVariante && verfuegbar.includes(initialVariante)) {
+      aktuelleVariante = initialVariante;
+    } else if (aktuelleFilter.ernaehrung !== 'egal' && verfuegbar.includes(aktuelleFilter.ernaehrung)) {
       aktuelleVariante = aktuelleFilter.ernaehrung;
     } else {
       aktuelleVariante = verfuegbar[0];
@@ -1399,6 +1427,7 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
     '<div class="rezept-buttons">' +
       '<a href="' + chefkoch_url(gericht.name, aktuelleVariante) + '" target="_blank" rel="noopener" ' +
         'id="rezept-chefkoch-link" class="btn btn-outline">Mehr Rezepte auf Chefkoch</a>' +
+      '<button type="button" id="btn-kalender-rezept" class="btn btn-outline">In Kalender</button>' +
       '<button type="button" id="btn-teilen-rezept" class="btn btn-outline">Teilen</button>' +
       '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
     '</div>';
@@ -1465,6 +1494,12 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
     portionen_setzen(isNaN(v) ? 1 : v);
   });
 
+  if (aktuellePersonen !== 2) portionen_setzen(aktuellePersonen);
+
+  container.querySelector('#btn-kalender-rezept').addEventListener('click', function () {
+    kalender_overlay_oeffnen(gericht.name, aktuelleVariante, aktuellePersonen);
+  });
+
   document.getElementById('btn-teilen-rezept').addEventListener('click', function () {
     gericht_teilen(gericht.name);
   });
@@ -1473,12 +1508,15 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
 
 function rezept_ohne_daten_zeigen(container, gericht) {
   var aktionHtml;
+  var kalenderBtn = '<button type="button" id="btn-kalender-rezept" class="btn btn-outline">In Kalender</button>';
+
   if (gericht.rezeptLink) {
     aktionHtml =
       '<p class="rezept-kein-text">Für dieses Gericht hast du einen Rezept-Link gespeichert.</p>' +
       '<div class="rezept-buttons">' +
         '<a href="' + escapeHtml(gericht.rezeptLink) + '" target="_blank" rel="noopener" ' +
           'class="btn btn-outline">Rezept öffnen</a>' +
+        kalenderBtn +
         '<button type="button" id="btn-teilen-rezept" class="btn btn-outline">Teilen</button>' +
         '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
       '</div>';
@@ -1488,12 +1526,16 @@ function rezept_ohne_daten_zeigen(container, gericht) {
       '<div class="rezept-buttons">' +
         '<a href="' + chefkoch_url(gericht.name, null) + '" target="_blank" rel="noopener" ' +
           'class="btn btn-outline">Rezept auf Chefkoch suchen</a>' +
+        kalenderBtn +
         '<button type="button" id="btn-teilen-rezept" class="btn btn-outline">Teilen</button>' +
         '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
       '</div>';
   }
 
   container.innerHTML = '<h2 class="rezept-titel">' + escapeHtml(gericht.name) + '</h2>' + aktionHtml;
+  document.getElementById('btn-kalender-rezept').addEventListener('click', function () {
+    kalender_overlay_oeffnen(gericht.name, null, 2);
+  });
   document.getElementById('btn-teilen-rezept').addEventListener('click', function () {
     gericht_teilen(gericht.name);
   });
@@ -1744,5 +1786,281 @@ function einkaufsliste_listener_registrieren() {
   document.getElementById('einkauf-loeschen-btn').addEventListener('click', function (e) {
     e.stopPropagation();
     einkaufsliste_loeschen_klick();
+  });
+}
+
+
+/* -------------------------------------------------------------
+   19. ESSENSPLAN / KALENDER
+   ------------------------------------------------------------- */
+
+function essensplan_lesen() {
+  try {
+    var d = localStorage.getItem('essensplan');
+    return d ? JSON.parse(d) : {};
+  } catch (e) { return {}; }
+}
+
+function essensplan_speichern(plan) {
+  try { localStorage.setItem('essensplan', JSON.stringify(plan)); } catch (e) {}
+}
+
+function datum_zu_string(datum) {
+  var y = datum.getFullYear();
+  var m = String(datum.getMonth() + 1).padStart('2', '0');
+  var d = String(datum.getDate()).padStart('2', '0');
+  return y + '-' + m + '-' + d;
+}
+
+function woche_start_berechnen(datum) {
+  var d = new Date(datum);
+  d.setHours(0, 0, 0, 0);
+  var tag = d.getDay();
+  d.setDate(d.getDate() + (tag === 0 ? -6 : 1 - tag));
+  return d;
+}
+
+var WOCHENTAGE_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+var MONATE_LANG     = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+                       'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+function tag_bezeichnung(datum) {
+  return WOCHENTAGE_KURZ[datum.getDay()] + ' ' + datum.getDate() + '.' + (datum.getMonth() + 1) + '.';
+}
+
+function woche_text(wocheStart) {
+  var ende = new Date(wocheStart);
+  ende.setDate(ende.getDate() + 6);
+  if (wocheStart.getMonth() === ende.getMonth()) {
+    return wocheStart.getDate() + '. – ' + ende.getDate() + '. ' +
+      MONATE_LANG[ende.getMonth()] + ' ' + ende.getFullYear();
+  }
+  return wocheStart.getDate() + '. ' + MONATE_LANG[wocheStart.getMonth()] +
+    ' – ' + ende.getDate() + '. ' + MONATE_LANG[ende.getMonth()] + ' ' + ende.getFullYear();
+}
+
+function kalender_aufbauen() {
+  var heute      = datum_zu_string(new Date());
+  var plan       = essensplan_lesen();
+  var container  = document.getElementById('kalender-tage-container');
+  var html       = '';
+
+  for (var i = 0; i < 7; i++) {
+    var datum    = new Date(kalenderWocheStart);
+    datum.setDate(datum.getDate() + i);
+    var datumStr = datum_zu_string(datum);
+    var istHeute    = datumStr === heute;
+    var istVergangen = datumStr < heute;
+
+    var eintrag = plan[datumStr] || { morgen: null, mittag: null, abend: null };
+
+    var klassen = 'kalender-tag-karte';
+    if (istHeute)    klassen += ' heute';
+    if (istVergangen) klassen += ' vergangen';
+
+    html += '<div class="' + klassen + '">';
+    html += '<div class="kalender-tag-titel">' + escapeHtml(tag_bezeichnung(datum)) + '</div>';
+
+    ['morgen', 'mittag', 'abend'].forEach(function (mahlzeit) {
+      var label   = mahlzeit.charAt(0).toUpperCase() + mahlzeit.slice(1);
+      var eintragM = eintrag[mahlzeit];
+      html += '<div class="kalender-mahlzeit-zeile">';
+      html += '<span class="kalender-mahlzeit-label">' + label + '</span>';
+      if (eintragM) {
+        html += '<span class="kalender-mahlzeit-name" role="button" tabindex="0"' +
+          ' data-datum="' + escapeHtml(datumStr) + '" data-mahlzeit="' + mahlzeit + '">' +
+          escapeHtml(eintragM.name) + '</span>';
+        html += '<button type="button" class="kalender-entfernen-btn" aria-label="Entfernen"' +
+          ' data-datum="' + escapeHtml(datumStr) + '" data-mahlzeit="' + mahlzeit + '">&times;</button>';
+      } else {
+        html += '<span class="kalender-mahlzeit-frei">frei</span>';
+      }
+      html += '</div>';
+    });
+
+    html += '</div>';
+  }
+
+  container.innerHTML = html;
+  document.getElementById('kalender-woche-text').textContent = woche_text(kalenderWocheStart);
+
+  container.querySelectorAll('.kalender-mahlzeit-name').forEach(function (el) {
+    el.addEventListener('click',   function () { kalender_gericht_oeffnen(this); });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kalender_gericht_oeffnen(this); }
+    });
+  });
+
+  container.querySelectorAll('.kalender-entfernen-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var dat = this.dataset.datum;
+      var mhl = this.dataset.mahlzeit;
+      var p   = essensplan_lesen();
+      if (p[dat]) {
+        p[dat][mhl] = null;
+        if (!p[dat].morgen && !p[dat].mittag && !p[dat].abend) delete p[dat];
+        essensplan_speichern(p);
+      }
+      kalender_aufbauen();
+    });
+  });
+}
+
+function kalender_gericht_oeffnen(el) {
+  var dat  = el.dataset.datum;
+  var mhl  = el.dataset.mahlzeit;
+  var p    = essensplan_lesen();
+  var eintrag = p[dat] && p[dat][mhl];
+  if (!eintrag) return;
+  var gericht = alleGerichte.find(function (g) { return g.name === eintrag.name; });
+  if (gericht) {
+    rezept_screen_zeigen(gericht, eintrag.variante || null, eintrag.personen || 2);
+  } else {
+    rezept_screen_zeigen({ name: eintrag.name, kueche: 'allgemein', zeit: 0, preis: 0, zubereitung: 'kochen', ernaehrung: [] });
+  }
+}
+
+function kalender_overlay_oeffnen(gerichtName, variante, personen) {
+  kalenderOverlayGericht  = { name: gerichtName, variante: variante || null, personen: personen || 2 };
+  kalenderOverlayMahlzeit = 'abend';
+
+  var heute = new Date();
+  heute.setHours(0, 0, 0, 0);
+  kalenderOverlayDatum = datum_zu_string(heute);
+
+  var tageHtml = '';
+  for (var i = 0; i < 7; i++) {
+    var d   = new Date(heute);
+    d.setDate(d.getDate() + i);
+    var str = datum_zu_string(d);
+    var label;
+    if (i === 0)      label = 'Heute';
+    else if (i === 1) label = 'Morgen';
+    else              label = tag_bezeichnung(d);
+    tageHtml += '<button type="button" class="kalender-tag-btn' + (i === 0 ? ' aktiv' : '') +
+      '" data-datum="' + str + '">' + escapeHtml(label) + '</button>';
+  }
+  document.getElementById('kalender-overlay-tage').innerHTML = tageHtml;
+  document.getElementById('kalender-datum-feld').value = kalenderOverlayDatum;
+
+  document.querySelectorAll('.kalender-mahlzeit-btn').forEach(function (btn) {
+    btn.classList.toggle('aktiv', btn.dataset.wert === 'abend');
+  });
+
+  kalender_overlay_ersetzt_aktualisieren();
+  document.getElementById('kalender-overlay').classList.remove('versteckt');
+
+  var ersterBtn = document.querySelector('#kalender-overlay-tage .kalender-tag-btn');
+  if (ersterBtn) ersterBtn.focus();
+}
+
+function kalender_overlay_schliessen() {
+  document.getElementById('kalender-overlay').classList.add('versteckt');
+  kalenderOverlayGericht = null;
+}
+
+function kalender_overlay_ersetzt_aktualisieren() {
+  var plan    = essensplan_lesen();
+  var ersetzt = document.getElementById('kalender-overlay-ersetzt');
+  var eintrag = kalenderOverlayDatum && plan[kalenderOverlayDatum] &&
+                plan[kalenderOverlayDatum][kalenderOverlayMahlzeit];
+  if (eintrag) {
+    ersetzt.textContent = 'Ersetzt: ' + eintrag.name;
+    ersetzt.classList.remove('versteckt');
+  } else {
+    ersetzt.classList.add('versteckt');
+  }
+}
+
+function kalender_eintrag_eintragen() {
+  if (!kalenderOverlayGericht || !kalenderOverlayDatum) return;
+  var plan = essensplan_lesen();
+  if (!plan[kalenderOverlayDatum]) {
+    plan[kalenderOverlayDatum] = { morgen: null, mittag: null, abend: null };
+  }
+  plan[kalenderOverlayDatum][kalenderOverlayMahlzeit] = {
+    name:     kalenderOverlayGericht.name,
+    variante: kalenderOverlayGericht.variante,
+    personen: kalenderOverlayGericht.personen
+  };
+  essensplan_speichern(plan);
+
+  var teile   = kalenderOverlayDatum.split('-');
+  var datObj  = new Date(parseInt(teile[0]), parseInt(teile[1]) - 1, parseInt(teile[2]));
+  var tagText = tag_bezeichnung(datObj);
+  var mhlLabel = { morgen: 'Morgen', mittag: 'Mittag', abend: 'Abend' }[kalenderOverlayMahlzeit];
+  kalender_overlay_schliessen();
+  kalender_bestaetigung_zeigen('Eingetragen: ' + tagText + ', ' + mhlLabel);
+  if (aktuellerScreen === 'kalender') kalender_aufbauen();
+}
+
+function kalender_bestaetigung_zeigen(text) {
+  var el = document.getElementById('kalender-bestaetigung');
+  el.textContent = text;
+  el.classList.remove('versteckt');
+  if (kalenderBestaetigungTimer) clearTimeout(kalenderBestaetigungTimer);
+  kalenderBestaetigungTimer = setTimeout(function () {
+    el.classList.add('versteckt');
+    kalenderBestaetigungTimer = null;
+  }, 2000);
+}
+
+function kalender_listener_registrieren() {
+  document.getElementById('kalender-zurueck-btn').addEventListener('click', function () {
+    kalenderWocheStart.setDate(kalenderWocheStart.getDate() - 7);
+    kalender_aufbauen();
+  });
+
+  document.getElementById('kalender-vor-btn').addEventListener('click', function () {
+    kalenderWocheStart.setDate(kalenderWocheStart.getDate() + 7);
+    kalender_aufbauen();
+  });
+
+  document.getElementById('kalender-heute-btn').addEventListener('click', function () {
+    kalenderWocheStart = woche_start_berechnen(new Date());
+    kalender_aufbauen();
+  });
+
+  document.getElementById('kalender-overlay-tage').addEventListener('click', function (e) {
+    var btn = e.target.closest('.kalender-tag-btn');
+    if (!btn) return;
+    document.querySelectorAll('.kalender-tag-btn').forEach(function (b) { b.classList.remove('aktiv'); });
+    btn.classList.add('aktiv');
+    kalenderOverlayDatum = btn.dataset.datum;
+    document.getElementById('kalender-datum-feld').value = kalenderOverlayDatum;
+    kalender_overlay_ersetzt_aktualisieren();
+  });
+
+  document.getElementById('kalender-datum-feld').addEventListener('change', function () {
+    if (!this.value) return;
+    kalenderOverlayDatum = this.value;
+    document.querySelectorAll('.kalender-tag-btn').forEach(function (b) {
+      b.classList.toggle('aktiv', b.dataset.datum === kalenderOverlayDatum);
+    });
+    kalender_overlay_ersetzt_aktualisieren();
+  });
+
+  document.querySelectorAll('.kalender-mahlzeit-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.kalender-mahlzeit-btn').forEach(function (b) { b.classList.remove('aktiv'); });
+      this.classList.add('aktiv');
+      kalenderOverlayMahlzeit = this.dataset.wert;
+      kalender_overlay_ersetzt_aktualisieren();
+    });
+  });
+
+  document.getElementById('kalender-eintragen-btn').addEventListener('click', kalender_eintrag_eintragen);
+  document.getElementById('kalender-abbrechen-btn').addEventListener('click', kalender_overlay_schliessen);
+
+  document.getElementById('kalender-overlay').addEventListener('click', function (e) {
+    if (e.target === this) kalender_overlay_schliessen();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' &&
+        !document.getElementById('kalender-overlay').classList.contains('versteckt')) {
+      kalender_overlay_schliessen();
+    }
   });
 }
