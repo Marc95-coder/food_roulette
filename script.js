@@ -386,6 +386,10 @@ function button_listener_registrieren() {
 
   document.getElementById('btn-nochmal-ergebnis').addEventListener('click', nochmal_wuerfeln);
 
+  document.getElementById('btn-teilen-ergebnis').addEventListener('click', function () {
+    if (letztesErgebnis) gericht_teilen(letztesErgebnis.name);
+  });
+
   document.getElementById('btn-praeferenzen-aendern').addEventListener('click', function () {
     screen_wechseln('praeferenzen');
     treffer_aktualisieren();
@@ -1199,6 +1203,7 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
     '<div class="rezept-buttons">' +
       '<a href="' + chefkoch_url(gericht.name, aktuelleVariante) + '" target="_blank" rel="noopener" ' +
         'id="rezept-chefkoch-link" class="btn btn-outline">Mehr Rezepte auf Chefkoch</a>' +
+      '<button type="button" id="btn-teilen-rezept" class="btn btn-outline">Teilen</button>' +
       '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
     '</div>';
 
@@ -1259,6 +1264,9 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
     portionen_setzen(isNaN(v) ? 1 : v);
   });
 
+  document.getElementById('btn-teilen-rezept').addEventListener('click', function () {
+    gericht_teilen(gericht.name);
+  });
   document.getElementById('btn-rezept-startseite').addEventListener('click', zur_startseite_navigieren);
 }
 
@@ -1270,6 +1278,7 @@ function rezept_ohne_daten_zeigen(container, gericht) {
       '<div class="rezept-buttons">' +
         '<a href="' + escapeHtml(gericht.rezeptLink) + '" target="_blank" rel="noopener" ' +
           'class="btn btn-outline">Rezept öffnen</a>' +
+        '<button type="button" id="btn-teilen-rezept" class="btn btn-outline">Teilen</button>' +
         '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
       '</div>';
   } else {
@@ -1278,11 +1287,15 @@ function rezept_ohne_daten_zeigen(container, gericht) {
       '<div class="rezept-buttons">' +
         '<a href="' + chefkoch_url(gericht.name, null) + '" target="_blank" rel="noopener" ' +
           'class="btn btn-outline">Rezept auf Chefkoch suchen</a>' +
+        '<button type="button" id="btn-teilen-rezept" class="btn btn-outline">Teilen</button>' +
         '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
       '</div>';
   }
 
   container.innerHTML = '<h2 class="rezept-titel">' + escapeHtml(gericht.name) + '</h2>' + aktionHtml;
+  document.getElementById('btn-teilen-rezept').addEventListener('click', function () {
+    gericht_teilen(gericht.name);
+  });
   document.getElementById('btn-rezept-startseite').addEventListener('click', zur_startseite_navigieren);
 }
 
@@ -1475,6 +1488,25 @@ function einkaufsliste_loeschen_klick() {
     }, 3000);
   }
 }
+
+/* -------------------------------------------------------------
+   17. TEILEN
+   ------------------------------------------------------------- */
+
+function gericht_teilen(gerichtName) {
+  var appUrl = location.origin + location.pathname;
+  var text = 'Heute gibt\'s ' + gerichtName + '! Ausgewählt mit Food Roulette: ' + appUrl;
+  if (navigator.share) {
+    navigator.share({ title: 'Food Roulette', text: text }).catch(function () {});
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+}
+
+
+/* -------------------------------------------------------------
+   18. EINKAUFSLISTE LISTENER
+   ------------------------------------------------------------- */
 
 function einkaufsliste_listener_registrieren() {
   document.getElementById('einkauf-hinzufuegen-btn').addEventListener('click', einkaufsliste_manuell_hinzufuegen);
