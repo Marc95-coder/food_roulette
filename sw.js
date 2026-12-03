@@ -1,4 +1,4 @@
-var CACHE_NAME = 'food-roulette-v10';
+var CACHE_NAME = 'food-roulette-v11';
 var CACHE_URLS = [
   './',
   './index.html',

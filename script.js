@@ -64,6 +64,9 @@ let aktuelleFilter = {
 var einkaufLoeschenBestaetigung = false;
 var einkaufLoeschenTimer        = null;
 
+var wakeLockSentinel   = null;
+var wakeLockEinstellung = true;
+
 
 /* -------------------------------------------------------------
    3. INITIALISIERUNG
@@ -96,6 +99,35 @@ document.addEventListener('DOMContentLoaded', function () {
     nav_aktualisieren('start');
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
+    }
+  });
+
+  try {
+    var gespeichert = localStorage.getItem('wakeLockAktiv');
+    wakeLockEinstellung = gespeichert === null ? true : gespeichert === 'true';
+  } catch (e) {}
+
+  if ('wakeLock' in navigator) {
+    var wlZeile = document.getElementById('rezept-wakelock-zeile');
+    if (wlZeile) wlZeile.classList.remove('versteckt');
+    var wlToggle = document.getElementById('wakelock-toggle');
+    if (wlToggle) {
+      wlToggle.checked = wakeLockEinstellung;
+      wlToggle.addEventListener('change', function () {
+        wakeLockEinstellung = this.checked;
+        try { localStorage.setItem('wakeLockAktiv', String(wakeLockEinstellung)); } catch (e) {}
+        if (wakeLockEinstellung) {
+          if (aktuellerScreen === 'rezept') wakelock_anfordern();
+        } else {
+          wakelock_freigeben();
+        }
+      });
+    }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && aktuellerScreen === 'rezept' && wakeLockEinstellung) {
+      wakelock_anfordern();
     }
   });
 });
@@ -204,11 +236,33 @@ function escapeHtml(str) {
 
 
 /* -------------------------------------------------------------
+   4b. WAKE LOCK
+   ------------------------------------------------------------- */
+
+async function wakelock_anfordern() {
+  if (!('wakeLock' in navigator)) return;
+  if (!wakeLockEinstellung) return;
+  if (wakeLockSentinel) return;
+  try {
+    wakeLockSentinel = await navigator.wakeLock.request('screen');
+  } catch (e) {}
+}
+
+function wakelock_freigeben() {
+  if (wakeLockSentinel) {
+    wakeLockSentinel.release().catch(function () {});
+    wakeLockSentinel = null;
+  }
+}
+
+
+/* -------------------------------------------------------------
    5. NAVIGATION
    ------------------------------------------------------------- */
 
 function screen_wechseln(id, ausVerlauf) {
-  const vonStart = aktuellerScreen === 'start';
+  const vonStart  = aktuellerScreen === 'start';
+  const vonRezept = aktuellerScreen === 'rezept';
   document.querySelectorAll('.screen').forEach(function (s) {
     s.classList.remove('aktiv');
   });
@@ -221,6 +275,11 @@ function screen_wechseln(id, ausVerlauf) {
     } else {
       history.replaceState({ screen: id }, '', '#' + id);
     }
+  }
+  if (id === 'rezept') {
+    wakelock_anfordern();
+  } else if (vonRezept) {
+    wakelock_freigeben();
   }
 }
 
@@ -1072,6 +1131,11 @@ var BRUECHE_WERTE = {
   '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875
 };
 
+function preis_formatieren(wert) {
+  var gerundet = Math.round(wert * 2) / 2;
+  return gerundet % 1 === 0 ? String(gerundet) : gerundet.toFixed(2);
+}
+
 function zahl_formatieren(wert) {
   if (wert >= 10) return String(Math.round(wert));
   var gerundet = Math.round(wert * 10) / 10;
@@ -1184,7 +1248,7 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
     '<h2 class="rezept-titel">' + escapeHtml(gericht.name) + '</h2>' +
     '<div class="rezept-meta">' +
       '<div class="rezept-meta-item"><span>⏱</span><span>' + gericht.zeit + ' Min.</span></div>' +
-      '<div class="rezept-meta-item"><span>💰</span><span>' + gericht.preis + ' CHF</span></div>' +
+      '<div class="rezept-meta-item"><span>💰</span><span id="rezept-preis-anzeige">ca. ' + preis_formatieren(gericht.preis) + ' CHF<small class="rezept-preis-personen"> für 2 Personen</small></span></div>' +
       '<div class="rezept-meta-item"><span>🍳</span><span>' + escapeHtml(zubText) + '</span></div>' +
     '</div>' +
     '<div class="rezept-personen">' +
@@ -1251,6 +1315,11 @@ function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
         li.querySelector('.rezept-zutat-text').textContent = zutat_skalieren(aktuellesRezeptZutaten[i], faktor);
       }
     });
+    var preisEl = document.getElementById('rezept-preis-anzeige');
+    if (preisEl) {
+      var skaliert = preis_formatieren(gericht.preis * aktuellePersonen / 2);
+      preisEl.innerHTML = 'ca. ' + skaliert + ' CHF<small class="rezept-preis-personen"> für ' + aktuellePersonen + ' Personen</small>';
+    }
   }
 
   porMinus.addEventListener('click', function () { portionen_setzen(aktuellePersonen - 1); });

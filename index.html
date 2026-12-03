@@ -95,7 +95,7 @@
         </div>
 
         <div class="filter-zeile">
-          <label for="filter-preis">💰&nbsp; Budget</label>
+          <label for="filter-preis">💰&nbsp; Budget <span class="filter-hinweis">(für 2 Personen)</span></label>
           <select id="filter-preis">
             <option value="egal">Kein Limit</option>
             <option value="10">bis 10 CHF</option>
@@ -231,6 +231,15 @@
        SCREEN 7 – Rezept
        ============================================================ -->
   <section id="screen-rezept" class="screen">
+    <div id="rezept-wakelock-zeile" class="rezept-wakelock-zeile versteckt">
+      <label class="wakelock-label" for="wakelock-toggle">
+        <span class="wakelock-toggle-wrap">
+          <input type="checkbox" id="wakelock-toggle" class="wakelock-checkbox" checked>
+          <span class="wakelock-toggle-custom"></span>
+        </span>
+        Bildschirm bleibt an
+      </label>
+    </div>
     <div class="inhalt" id="rezept-inhalt"></div>
   </section>
 
@@ -295,7 +304,7 @@
         </div>
 
         <div class="form-gruppe">
-          <label for="feld-preis">Preis (CHF) <span class="pflicht">*</span></label>
+          <label for="feld-preis">Preis (CHF) <span class="optional">(für 2 Personen)</span> <span class="pflicht">*</span></label>
           <input type="number" id="feld-preis" placeholder="z. B. 12.50" min="0" max="100" step="0.5" />
           <span class="fehler-text" id="fehler-preis"></span>
         </div>

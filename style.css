@@ -1085,3 +1085,71 @@ body {
 .btn-einkaufsliste.bestaetigt { background: rgba(212,175,55,0.15); color: var(--gold-hell); }
 .btn-einkaufsliste:disabled { opacity: 0.6; cursor: default; }
 .btn-einkaufsliste:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* -------------------------------------------------------------
+   17. FILTER-HINWEIS & PREIS-PERSONEN
+   ------------------------------------------------------------- */
+.filter-hinweis {
+  font-size: 0.75rem; font-weight: 400; color: rgba(26,26,26,0.45);
+}
+
+.rezept-preis-personen {
+  font-size: 0.75rem; font-weight: 400; color: var(--text-gedimmt);
+  margin-left: 2px;
+}
+
+/* -------------------------------------------------------------
+   18. WAKE-LOCK-TOGGLE
+   ------------------------------------------------------------- */
+.rezept-wakelock-zeile {
+  max-width: 540px; width: 100%;
+  margin: 0 auto;
+  padding: 10px 20px 0;
+  display: flex; justify-content: flex-end; align-items: center;
+}
+
+.wakelock-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; color: var(--text-gedimmt);
+  cursor: pointer; user-select: none;
+}
+
+.wakelock-toggle-wrap { position: relative; flex-shrink: 0; }
+
+.wakelock-checkbox {
+  position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;
+}
+
+.wakelock-toggle-custom {
+  display: block;
+  width: 36px; height: 20px;
+  background: rgba(212,175,55,0.15);
+  border: 1px solid rgba(212,175,55,0.3);
+  border-radius: 10px;
+  transition: background 0.2s, border-color 0.2s;
+  position: relative;
+}
+
+.wakelock-toggle-custom::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 14px; height: 14px;
+  background: var(--text-gedimmt);
+  border-radius: 50%;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.wakelock-checkbox:checked + .wakelock-toggle-custom {
+  background: rgba(212,175,55,0.3);
+  border-color: rgba(212,175,55,0.55);
+}
+
+.wakelock-checkbox:checked + .wakelock-toggle-custom::after {
+  transform: translateX(16px);
+  background: var(--gold);
+}
+
+.wakelock-checkbox:focus-visible + .wakelock-toggle-custom {
+  outline: 2px solid var(--gold); outline-offset: 2px;
+}
