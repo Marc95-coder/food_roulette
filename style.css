@@ -778,3 +778,154 @@ body {
   font-size: 1.3rem; font-weight: 800;
   margin-bottom: 20px; color: var(--text-hell);
 }
+
+.optional { color: var(--text-gedimmt); font-size: 0.82rem; font-weight: 400; }
+
+/* -------------------------------------------------------------
+   15. SCREEN 7 – REZEPT
+   ------------------------------------------------------------- */
+#screen-rezept { background: var(--bg); }
+#screen-rezept .inhalt {
+  display: flex; flex-direction: column; gap: 20px;
+  padding-top: 32px;
+}
+
+.rezept-titel {
+  font-size: 1.8rem; font-weight: 900;
+  color: var(--text-hell); line-height: 1.2;
+}
+
+.rezept-meta {
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+
+.rezept-meta-item {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--linie);
+  border-radius: var(--r-sm);
+  padding: 8px 14px;
+  font-size: 0.9rem; color: var(--text-hell);
+}
+
+.rezept-personen {
+  font-size: 0.9rem; color: var(--text-gedimmt);
+  font-weight: 600;
+}
+
+.rezept-varianten { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.rezept-varianten-box {
+  background: rgba(212,175,55,0.08);
+  border: 2px solid var(--linie);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  font-size: 0.95rem; color: var(--text-hell);
+  line-height: 1.65;
+}
+
+.rezept-section-titel {
+  font-size: 1rem; font-weight: 800;
+  color: var(--gold);
+  letter-spacing: -0.2px;
+  border-bottom: 2px solid var(--linie);
+  padding-bottom: 8px;
+  margin-bottom: -4px;
+}
+
+.rezept-zutaten-liste { list-style: none; }
+
+.rezept-zutat { border-bottom: 1px solid rgba(212,175,55,0.08); }
+.rezept-zutat:last-child { border-bottom: none; }
+
+.rezept-zutat-label {
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 2px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.rezept-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 1px; height: 1px;
+  pointer-events: none;
+}
+
+.rezept-checkbox-custom {
+  width: 20px; height: 20px; flex-shrink: 0;
+  border: 2px solid rgba(212,175,55,0.4);
+  border-radius: 5px;
+  background: var(--bg-2);
+  transition: all 0.18s;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.rezept-checkbox:checked + .rezept-checkbox-custom {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.rezept-checkbox:checked + .rezept-checkbox-custom::after {
+  content: '';
+  display: block;
+  width: 5px; height: 9px;
+  border-right: 2.5px solid #111;
+  border-bottom: 2.5px solid #111;
+  transform: rotate(45deg);
+  margin-top: -3px;
+}
+
+.rezept-checkbox:focus-visible + .rezept-checkbox-custom {
+  outline: 3px solid var(--gold); outline-offset: 2px;
+}
+
+.rezept-zutat-text {
+  font-size: 0.95rem; color: var(--text-hell);
+  transition: color 0.18s;
+  line-height: 1.4;
+}
+
+.rezept-checkbox:checked ~ .rezept-zutat-text {
+  color: var(--text-gedimmt);
+  text-decoration: line-through;
+}
+
+.rezept-schritte-liste {
+  list-style: none;
+  counter-reset: schritt;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.rezept-schritt {
+  counter-increment: schritt;
+  display: flex; gap: 14px; align-items: flex-start;
+  font-size: 0.95rem; color: var(--text-hell);
+  line-height: 1.6;
+}
+
+.rezept-schritt::before {
+  content: counter(schritt);
+  min-width: 28px; height: 28px;
+  background: var(--gold);
+  color: var(--text-dunkel);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.82rem;
+  flex-shrink: 0; margin-top: 2px;
+}
+
+.rezept-buttons {
+  display: flex; flex-direction: column; gap: 10px;
+  padding-bottom: 8px;
+}
+
+.rezept-buttons .btn,
+.rezept-buttons a.btn { width: 100%; text-decoration: none; }
+
+.rezept-kein-text {
+  color: var(--text-gedimmt); font-size: 0.95rem;
+  text-align: center; padding: 24px 0;
+  line-height: 1.6;
+}

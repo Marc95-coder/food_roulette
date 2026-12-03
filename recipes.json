@@ -1,0 +1,331 @@
+{
+  "Pizza": {
+    "zutaten": ["1 Pizzateig (fertig, ca. 400 g)", "150 g passierte Tomaten", "1 TL Oregano", "Salz, Pfeffer", "1 Mozzarella (125 g)", "Olivenöl"],
+    "schritte": ["Ofen auf 250 °C Ober-/Unterhitze vorheizen.", "Teig auf einem Blech mit Backpapier ausrollen.", "Tomaten mit Oregano, Salz und Pfeffer mischen und auf dem Teig verteilen.", "Mozzarella zerzupfen, darauf verteilen, dann den Belag der gewählten Variante dazugeben.", "Ca. 10–12 Minuten backen, bis der Rand goldbraun ist. Mit etwas Olivenöl beträufeln."],
+    "varianten": {
+      "fleisch": "Mit 80 g Schinken oder Salami belegen.",
+      "fisch": "Mit 1 Dose Thon (abgetropft) und ein paar roten Zwiebelringen belegen.",
+      "vegetarisch": "Mit Peperoni, Champignons und Oliven belegen.",
+      "vegan": "Mozzarella weglassen oder veganen Käse nehmen, mit viel Gemüse belegen."
+    }
+  },
+  "Pasta": {
+    "zutaten": ["250 g Spaghetti oder Penne", "1 Zwiebel", "1 Knoblauchzehe", "400 g gehackte Tomaten (Dose)", "1 EL Olivenöl", "Salz, Pfeffer, Basilikum"],
+    "schritte": ["Pasta in reichlich Salzwasser nach Packungsangabe kochen.", "Zwiebel und Knoblauch fein hacken und im Öl andünsten.", "Zutat der gewählten Variante dazugeben und kurz mitbraten.", "Tomaten dazugeben, 10 Minuten köcheln lassen, mit Salz und Pfeffer abschmecken.", "Pasta abgiessen, mit der Sauce mischen und mit Basilikum servieren."],
+    "varianten": {
+      "fleisch": "250 g Hackfleisch mit der Zwiebel krümelig anbraten (Bolognese).",
+      "fisch": "200 g Crevetten am Schluss 3 Minuten in der Sauce garen.",
+      "vegetarisch": "1 Zucchetti würfeln und mitbraten, mit Parmesan servieren.",
+      "vegan": "1 Zucchetti und 1 Peperoni würfeln und mitbraten, ohne Käse servieren."
+    }
+  },
+  "Risotto": {
+    "zutaten": ["200 g Risottoreis", "1 Zwiebel", "1 dl Weisswein (oder Bouillon)", "ca. 7 dl heisse Gemüsebouillon", "2 EL Butter oder Olivenöl", "Salz, Pfeffer"],
+    "schritte": ["Zwiebel fein hacken und in 1 EL Butter oder Öl glasig dünsten.", "Reis dazugeben und kurz mitdünsten, bis er glasig ist.", "Mit Wein ablöschen und einkochen lassen.", "Bouillon nach und nach dazugeben und unter Rühren ca. 18 Minuten köcheln, bis der Reis cremig ist.", "Zutat der gewählten Variante unterziehen, restliche Butter dazugeben, abschmecken."],
+    "varianten": {
+      "fleisch": "150 g Speckwürfel separat knusprig braten und unterziehen.",
+      "fisch": "200 g Crevetten in den letzten 4 Minuten mitgaren.",
+      "vegetarisch": "250 g Champignons anbraten und mit 50 g Parmesan unterziehen.",
+      "vegan": "Mit Olivenöl statt Butter, 250 g Champignons und 1 EL Hefeflocken statt Parmesan."
+    }
+  },
+  "Lasagne": {
+    "zutaten": ["9–12 Lasagneblätter", "1 Zwiebel", "800 g gehackte Tomaten (Dose)", "5 dl Milch", "40 g Butter", "40 g Mehl", "80 g geriebener Käse", "Salz, Pfeffer, Muskat"],
+    "schritte": ["Ofen auf 200 °C vorheizen.", "Zwiebel hacken, mit der Füllung der gewählten Variante anbraten, Tomaten dazugeben und 10 Minuten köcheln.", "Für die Béchamel Butter schmelzen, Mehl einrühren, Milch nach und nach dazugeben, aufkochen, mit Salz, Pfeffer und Muskat würzen.", "In eine Form abwechselnd Sauce, Lasagneblätter und Béchamel schichten, mit Béchamel und Käse abschliessen.", "Ca. 35 Minuten backen."],
+    "varianten": {
+      "fleisch": "400 g Hackfleisch als Füllung.",
+      "vegetarisch": "2 Zucchetti und 1 Aubergine gewürfelt als Füllung.",
+      "vegan": "Gemüsefüllung, Béchamel mit Hafermilch und Margarine, veganer Käse oder ohne Käse."
+    }
+  },
+  "Sushi": {
+    "zutaten": ["250 g Sushireis", "3 EL Reisessig", "1 EL Zucker", "1 TL Salz", "4 Noriblätter", "1 Gurke", "1 Avocado", "Sojasauce, Wasabi, eingelegter Ingwer"],
+    "schritte": ["Reis waschen, bis das Wasser klar ist, nach Packungsangabe kochen.", "Essig, Zucker und Salz mischen und unter den warmen Reis heben, abkühlen lassen.", "Gurke und Avocado in Streifen schneiden.", "Noriblatt auf eine Bambusmatte legen, dünn mit Reis bestreichen (oben 2 cm frei lassen), Füllung darauflegen und fest aufrollen.", "Rolle mit einem nassen Messer in 6–8 Stücke schneiden. Mit Sojasauce, Wasabi und Ingwer servieren."],
+    "varianten": {
+      "fisch": "Mit 150 g Lachs in Sushi-Qualität oder geräuchertem Lachs füllen.",
+      "vegetarisch": "Mit Gurke, Avocado und etwas Frischkäse füllen.",
+      "vegan": "Mit Gurke, Avocado, Rüebli und Peperoni füllen."
+    }
+  },
+  "Gebratener Reis": {
+    "zutaten": ["250 g gekochter Reis (am besten vom Vortag)", "1 Rüebli", "100 g Erbsen (tiefgekühlt)", "2 Frühlingszwiebeln", "1 Knoblauchzehe", "3 EL Sojasauce", "2 EL Öl"],
+    "schritte": ["Rüebli klein würfeln, Frühlingszwiebeln in Ringe schneiden, Knoblauch hacken.", "Öl im Wok oder in einer grossen Pfanne stark erhitzen, Zutat der gewählten Variante anbraten und herausnehmen.", "Gemüse und Knoblauch 3 Minuten braten.", "Reis dazugeben und unter Rühren knusprig braten.", "Alles wieder zusammenmischen, mit Sojasauce abschmecken."],
+    "varianten": {
+      "fleisch": "200 g Pouletbrust in Streifen anbraten.",
+      "fisch": "200 g Crevetten anbraten.",
+      "vegetarisch": "2 Eier als Rührei braten und am Schluss untermischen.",
+      "vegan": "200 g Tofu würfeln und knusprig anbraten."
+    }
+  },
+  "Gebratene Nudeln": {
+    "zutaten": ["200 g Mie- oder Eiernudeln", "1 Peperoni", "1 Rüebli", "100 g Weisskabis oder Pak Choi", "1 Knoblauchzehe", "3 EL Sojasauce", "1 EL Austern- oder Hoisinsauce", "2 EL Öl"],
+    "schritte": ["Nudeln nach Packungsangabe kochen und abgiessen.", "Gemüse in feine Streifen schneiden, Knoblauch hacken.", "Öl im Wok erhitzen, Zutat der gewählten Variante anbraten und herausnehmen.", "Gemüse 3–4 Minuten scharf anbraten.", "Nudeln, Saucen und die angebratene Zutat dazugeben und gut durchschwenken."],
+    "varianten": {
+      "fleisch": "200 g Rind- oder Pouletstreifen anbraten.",
+      "fisch": "200 g Crevetten anbraten.",
+      "vegetarisch": "2 Eier verquirlen und am Rand der Pfanne stocken lassen.",
+      "vegan": "Eierfreie Nudeln, 200 g Tofu und Hoisinsauce statt Austernsauce."
+    }
+  },
+  "Pad Thai": {
+    "zutaten": ["200 g breite Reisnudeln", "2 EL Fischsauce oder Sojasauce", "1 EL Zucker", "1 EL Limettensaft", "1 EL Tamarindenpaste (oder mehr Limette)", "100 g Sojasprossen", "2 Frühlingszwiebeln", "2 EL Erdnüsse", "2 EL Öl"],
+    "schritte": ["Reisnudeln nach Packungsangabe in heissem Wasser einweichen und abtropfen lassen.", "Sauce, Zucker, Limettensaft und Tamarinde zu einer Sauce verrühren.", "Öl im Wok erhitzen, Zutat der gewählten Variante anbraten.", "Nudeln und Sauce dazugeben und 2 Minuten schwenken.", "Sprossen und Frühlingszwiebeln untermischen, mit gehackten Erdnüssen und Limettenschnitzen servieren."],
+    "varianten": {
+      "fleisch": "200 g Pouletstreifen anbraten.",
+      "fisch": "200 g Crevetten anbraten, Fischsauce verwenden.",
+      "vegetarisch": "2 Eier in der Pfanne zu Rührei stocken lassen, Sojasauce verwenden.",
+      "vegan": "200 g Tofu anbraten, Sojasauce statt Fischsauce."
+    }
+  },
+  "Ramen": {
+    "zutaten": ["2 Portionen Ramennudeln", "1 l Bouillon", "2 EL Sojasauce", "1 EL Misopaste", "1 Knoblauchzehe", "1 Stück Ingwer (2 cm)", "2 Frühlingszwiebeln", "1 Handvoll Spinat oder Pak Choi"],
+    "schritte": ["Bouillon mit geriebenem Ingwer und Knoblauch 10 Minuten köcheln lassen.", "Misopaste und Sojasauce einrühren (nicht mehr kochen lassen).", "Nudeln separat nach Packungsangabe kochen.", "Zutat der gewählten Variante zubereiten.", "Nudeln in Schalen verteilen, Brühe darübergiessen, mit Spinat, Frühlingszwiebeln und der Variante belegen."],
+    "varianten": {
+      "fleisch": "Hühnerbouillon, 200 g Schweinebauch oder Pouletbrust anbraten und in Scheiben legen, dazu 2 wachsweiche Eier.",
+      "vegetarisch": "Gemüsebouillon, dazu 2 wachsweiche Eier und angebratene Champignons.",
+      "vegan": "Gemüsebouillon, eierfreie Nudeln, dazu knusprig gebratener Tofu und Champignons."
+    }
+  },
+  "Thai-Curry": {
+    "zutaten": ["2 EL rote oder grüne Currypaste", "4 dl Kokosmilch", "1 Peperoni", "1 Zucchetti", "1 EL Sojasauce oder Fischsauce", "1 TL Zucker", "Saft von ½ Limette", "Basmati- oder Jasminreis"],
+    "schritte": ["Reis nach Packungsangabe kochen.", "Currypaste in einem Topf kurz anrösten, Kokosmilch dazugeben und aufkochen.", "Gemüse in Stücke schneiden und mit der Zutat der gewählten Variante in die Sauce geben.", "8–10 Minuten köcheln lassen.", "Mit Sauce, Zucker und Limette abschmecken, mit dem Reis servieren."],
+    "varianten": {
+      "fleisch": "300 g Pouletbrust in Stücken mitköcheln.",
+      "fisch": "300 g Crevetten oder Fischwürfel in den letzten 4 Minuten mitgaren, Fischsauce verwenden.",
+      "vegetarisch": "Mehr Gemüse, z. B. Süsskartoffel und Broccoli.",
+      "vegan": "200 g Tofu und Gemüse, Sojasauce verwenden (Currypaste ohne Shrimps wählen)."
+    }
+  },
+  "Poke Bowl": {
+    "zutaten": ["200 g Sushireis oder Basmatireis", "1 Avocado", "½ Gurke", "1 Rüebli", "100 g Edamame (tiefgekühlt)", "3 EL Sojasauce", "1 TL Sesamöl", "1 EL Sesam"],
+    "schritte": ["Reis kochen und etwas abkühlen lassen.", "Gemüse in Würfel oder Streifen schneiden, Edamame kurz kochen.", "Sojasauce und Sesamöl zu einem Dressing verrühren.", "Zutat der gewählten Variante vorbereiten.", "Reis in Schalen geben, alles darauf anrichten, mit Dressing beträufeln und mit Sesam bestreuen."],
+    "varianten": {
+      "fleisch": "200 g Pouletbrust in Streifen braten, mit etwas Teriyakisauce glasieren.",
+      "fisch": "200 g Lachs in Sushi-Qualität oder geräucherten Lachs würfeln.",
+      "vegetarisch": "Mit Feta-Würfeln oder einem wachsweichen Ei.",
+      "vegan": "200 g Tofu würfeln und knusprig braten."
+    }
+  },
+  "Dumplings": {
+    "zutaten": ["20 Teigblätter für Dumplings oder Gyoza", "100 g Weisskabis", "2 Frühlingszwiebeln", "1 Knoblauchzehe", "1 Stück Ingwer (2 cm)", "2 EL Sojasauce", "2 EL Öl"],
+    "schritte": ["Kabis, Frühlingszwiebeln, Knoblauch und Ingwer sehr fein hacken und mit der Füllung der gewählten Variante und 1 EL Sojasauce mischen.", "Je 1 TL Füllung auf ein Teigblatt geben, Rand befeuchten und zu Halbmonden falten.", "Öl in einer Pfanne erhitzen, Dumplings mit der flachen Seite 2 Minuten anbraten.", "1 dl Wasser dazugiessen, Deckel drauf und 6 Minuten dämpfen.", "Mit Sojasauce zum Dippen servieren."],
+    "varianten": {
+      "fleisch": "200 g Schweine- oder Pouletgehacktes in die Füllung.",
+      "vegetarisch": "150 g Champignons fein gehackt und 1 Ei in die Füllung.",
+      "vegan": "150 g Champignons und 100 g zerdrückten Tofu in die Füllung (eifreie Teigblätter)."
+    }
+  },
+  "Rösti": {
+    "zutaten": ["600 g festkochende Kartoffeln (am Vortag gekocht)", "2 EL Bratbutter oder Öl", "Salz, Pfeffer"],
+    "schritte": ["Kartoffeln schälen und grob raffeln, mit Salz und Pfeffer würzen.", "Bratbutter in einer Bratpfanne erhitzen, Kartoffeln hineingeben und flach drücken.", "Bei mittlerer Hitze ca. 10 Minuten braten, bis die Unterseite goldbraun ist.", "Mit Hilfe eines Tellers wenden und die zweite Seite nochmals 8–10 Minuten braten.", "Mit der Beilage der gewählten Variante servieren."],
+    "varianten": {
+      "fleisch": "Mit Speckwürfeln braten oder mit einer Bratwurst servieren.",
+      "vegetarisch": "Mit 2 Spiegeleiern servieren oder mit Raclettekäse überbacken."
+    }
+  },
+  "Geschnetzeltes": {
+    "zutaten": ["1 Zwiebel", "200 g Champignons", "1 dl Weisswein (oder Bouillon)", "2 dl Rahm", "1 EL Bratbutter oder Öl", "Salz, Pfeffer, Petersilie", "Rösti, Reis oder Nudeln als Beilage"],
+    "schritte": ["Zutat der gewählten Variante portionenweise scharf anbraten, herausnehmen.", "Zwiebel hacken, Champignons in Scheiben schneiden und in derselben Pfanne andünsten.", "Mit Wein ablöschen und kurz einkochen.", "Rahm dazugeben, 5 Minuten köcheln, mit Salz und Pfeffer abschmecken.", "Angebratene Zutat wieder dazugeben, nur noch erwärmen, mit Petersilie bestreuen."],
+    "varianten": {
+      "fleisch": "400 g Kalbs- oder Schweinsgeschnetzeltes.",
+      "vegetarisch": "300 g pflanzliches Geschnetzeltes (z. B. Planted oder Quorn).",
+      "vegan": "Pflanzliches Geschnetzeltes, Hafer- oder Sojarahm statt Rahm, Öl statt Bratbutter."
+    }
+  },
+  "Käseschnitte": {
+    "zutaten": ["4 Scheiben Brot (Ruchbrot oder Zopf)", "1 dl Weisswein (oder Milch)", "200 g Käse (z. B. Gruyère oder Raclettekäse)", "Pfeffer, Paprika"],
+    "schritte": ["Ofen auf 220 °C vorheizen.", "Brotscheiben auf ein Blech legen und mit Wein oder Milch beträufeln.", "Belag der gewählten Variante darauflegen.", "Käse in Scheiben darauflegen.", "Ca. 10 Minuten überbacken, bis der Käse schmilzt. Mit Pfeffer und Paprika bestreuen."],
+    "varianten": {
+      "fleisch": "Je eine Scheibe Schinken unter den Käse legen.",
+      "vegetarisch": "Tomatenscheiben unter den Käse legen, nach Belieben ein Spiegelei obendrauf."
+    }
+  },
+  "Fondue": {
+    "zutaten": ["400 g Fonduemischung (Käse)", "1 Knoblauchzehe", "2 dl Weisswein", "1 TL Maizena", "1 Schuss Kirsch (optional)", "Pfeffer, Muskat", "400 g Brot in Würfeln"],
+    "schritte": ["Caquelon mit der halbierten Knoblauchzehe ausreiben.", "Käse und Wein im Caquelon unter Rühren langsam erhitzen.", "Maizena mit dem Kirsch (oder etwas Wein) anrühren und einrühren, sobald der Käse geschmolzen ist.", "Kurz aufkochen lassen, mit Pfeffer und Muskat würzen.", "Auf dem Rechaud servieren und mit Brotwürfeln geniessen. Dazu passen Kartoffeln, Birne und Cornichons."],
+    "varianten": {
+      "vegetarisch": "Klassisch mit Brot, dazu Gschwellti, Birnenschnitze und Essiggemüse."
+    }
+  },
+  "Raclette": {
+    "zutaten": ["400 g Raclettekäse in Scheiben", "600 g kleine festkochende Kartoffeln", "Cornichons und Silberzwiebeln", "Pfeffer, Paprika"],
+    "schritte": ["Kartoffeln mit der Schale (Gschwellti) ca. 20 Minuten weich kochen.", "Raclette-Ofen vorheizen.", "Käse in die Pfännchen legen, nach Belieben Zutat der gewählten Variante dazu.", "Schmelzen lassen, bis der Käse blubbert.", "Über die Kartoffeln geben, mit Pfeffer und Paprika würzen und mit Cornichons servieren."],
+    "varianten": {
+      "fleisch": "Dazu Trockenfleisch, Rohschinken oder Speck im Pfännchen.",
+      "vegetarisch": "Dazu Champignons, Peperoni, Tomaten und Ananas im Pfännchen."
+    }
+  },
+  "Älplermagronen": {
+    "zutaten": ["200 g Magronen (Hörnli)", "200 g Kartoffeln", "1 Zwiebel", "1,5 dl Rahm oder Milch", "100 g geriebener Käse (z. B. Appenzeller)", "1 EL Butter", "Salz, Pfeffer, Muskat", "Apfelmus als Beilage"],
+    "schritte": ["Kartoffeln schälen und würfeln.", "Kartoffeln und Magronen zusammen in Salzwasser ca. 12 Minuten weich kochen, abgiessen.", "Zwiebel in Ringe schneiden und in Butter goldbraun braten.", "Rahm erwärmen, Magronen und Kartoffeln dazugeben, Käse untermischen und schmelzen lassen, würzen.", "Mit den Zwiebeln (und der Variante) belegen und mit Apfelmus servieren."],
+    "varianten": {
+      "fleisch": "100 g Speckwürfel mit den Zwiebeln knusprig braten.",
+      "vegetarisch": "Klassisch nur mit Röstzwiebeln."
+    }
+  },
+  "Tacos": {
+    "zutaten": ["6–8 Tortillas oder Taco-Schalen", "1 Zwiebel", "1 Tomate", "Eisbergsalat", "1 Avocado", "1 Limette", "1 TL Kreuzkümmel, 1 TL Paprika", "Salsa"],
+    "schritte": ["Zwiebel hacken, Tomate würfeln, Salat in Streifen schneiden.", "Avocado zerdrücken, mit Limettensaft und Salz zu Guacamole mischen.", "Füllung der gewählten Variante mit Kreuzkümmel und Paprika anbraten.", "Tortillas in einer trockenen Pfanne kurz erwärmen.", "Tortillas mit Füllung, Salat, Tomate, Guacamole und Salsa belegen."],
+    "varianten": {
+      "fleisch": "300 g Hackfleisch oder Pouletstreifen anbraten.",
+      "fisch": "300 g Fischfilet (z. B. Kabeljau) würzen, braten und zerpflücken.",
+      "vegetarisch": "1 Dose schwarze Bohnen und 1 Dose Mais anbraten, mit Käse bestreuen.",
+      "vegan": "1 Dose schwarze Bohnen und 1 Dose Mais anbraten, ohne Käse."
+    }
+  },
+  "Burrito": {
+    "zutaten": ["4 grosse Tortillas", "150 g Reis", "1 Dose schwarze oder Kidneybohnen", "1 Peperoni", "1 Zwiebel", "1 TL Kreuzkümmel, 1 TL Paprika", "Salsa, Sauerrahm oder Guacamole"],
+    "schritte": ["Reis kochen.", "Zwiebel und Peperoni würfeln und mit der Zutat der gewählten Variante und den Gewürzen anbraten.", "Bohnen abspülen, dazugeben und erwärmen.", "Tortillas kurz erwärmen, mit Reis, Füllung und Salsa belegen.", "Seiten einklappen, fest aufrollen und nach Belieben in der Pfanne kurz anrösten."],
+    "varianten": {
+      "fleisch": "250 g Hackfleisch oder Pouletstreifen mitbraten.",
+      "fisch": "250 g Crevetten mitbraten.",
+      "vegetarisch": "Mit Käse und Sauerrahm füllen.",
+      "vegan": "Nur Bohnen und Gemüse, mit Guacamole statt Sauerrahm."
+    }
+  },
+  "Quesadilla": {
+    "zutaten": ["4 Tortillas", "150 g geriebener Käse (z. B. Cheddar oder Gouda)", "1 Peperoni", "1 Frühlingszwiebel", "Salsa"],
+    "schritte": ["Peperoni klein würfeln, Frühlingszwiebel in Ringe schneiden.", "Eine Tortilla in eine trockene Pfanne legen, mit Käse, Gemüse und der Zutat der gewählten Variante belegen.", "Zweite Tortilla darauflegen.", "Bei mittlerer Hitze je Seite 2–3 Minuten braten, bis der Käse geschmolzen ist.", "In Viertel schneiden und mit Salsa servieren."],
+    "varianten": {
+      "fleisch": "150 g gebratene Pouletstreifen oder Schinken dazu.",
+      "vegetarisch": "Dazu Mais und schwarze Bohnen.",
+      "vegan": "Veganen Käse oder Bohnenpüree statt Käse verwenden."
+    }
+  },
+  "Nachos": {
+    "zutaten": ["200 g Tortilla-Chips", "150 g geriebener Käse", "1 Tomate", "1 Frühlingszwiebel", "Jalapeños nach Belieben", "Salsa, Guacamole"],
+    "schritte": ["Ofen auf 200 °C vorheizen.", "Chips auf einem Blech oder in einer Ofenform verteilen.", "Belag der gewählten Variante darauf verteilen und mit Käse bestreuen.", "5–8 Minuten überbacken, bis der Käse geschmolzen ist.", "Mit Tomate, Frühlingszwiebel, Jalapeños, Salsa und Guacamole servieren."],
+    "varianten": {
+      "fleisch": "200 g Hackfleisch mit Paprika und Kreuzkümmel anbraten und verteilen.",
+      "vegetarisch": "Schwarze Bohnen und Mais verteilen.",
+      "vegan": "Bohnen und Mais, Käse weglassen oder veganen Käse nehmen."
+    }
+  },
+  "Indisches Curry": {
+    "zutaten": ["1 Zwiebel", "1 Knoblauchzehe", "1 Stück Ingwer (2 cm)", "2 EL Currypulver oder Garam Masala", "400 g gehackte Tomaten (Dose)", "2 dl Kokosmilch oder Rahm", "2 EL Öl", "Basmatireis"],
+    "schritte": ["Reis nach Packungsangabe kochen.", "Zwiebel, Knoblauch und Ingwer fein hacken und im Öl andünsten.", "Gewürze dazugeben und 1 Minute mitrösten.", "Zutat der gewählten Variante dazugeben, Tomaten und Kokosmilch einrühren.", "15 Minuten köcheln lassen, abschmecken und mit Reis servieren."],
+    "varianten": {
+      "fleisch": "400 g Pouletbrust in Würfeln mitköcheln (Butter Chicken mit Rahm).",
+      "fisch": "400 g Fischwürfel oder Crevetten in den letzten 5 Minuten mitgaren.",
+      "vegetarisch": "200 g Paneer oder Halloumi würfeln und anbraten, dazu Spinat.",
+      "vegan": "1 Dose Kichererbsen und 200 g Blumenkohl, mit Kokosmilch."
+    }
+  },
+  "Dal": {
+    "zutaten": ["200 g rote Linsen", "1 Zwiebel", "1 Knoblauchzehe", "1 Stück Ingwer (2 cm)", "1 TL Kurkuma, 1 TL Kreuzkümmel, 1 TL Garam Masala", "400 g gehackte Tomaten (Dose)", "2 dl Kokosmilch", "Basmatireis oder Naan"],
+    "schritte": ["Linsen gut abspülen.", "Zwiebel, Knoblauch und Ingwer hacken und in etwas Öl andünsten, Gewürze kurz mitrösten.", "Linsen, Tomaten und 4 dl Wasser dazugeben.", "Ca. 20 Minuten köcheln lassen, bis die Linsen zerfallen.", "Kokosmilch einrühren, salzen und mit Reis oder Naan servieren."],
+    "varianten": {
+      "vegetarisch": "Mit einem Klecks Joghurt und Butter servieren.",
+      "vegan": "Mit Kokosmilch und frischem Koriander servieren."
+    }
+  },
+  "Biryani": {
+    "zutaten": ["250 g Basmatireis", "1 Zwiebel", "1 Knoblauchzehe", "1 Stück Ingwer (2 cm)", "2 EL Biryani-Gewürz oder Garam Masala", "1 dl Joghurt", "100 g Erbsen", "Koriander, Mandeln"],
+    "schritte": ["Reis waschen und 20 Minuten einweichen.", "Zwiebel in Streifen schneiden und goldbraun braten, die Hälfte beiseitelegen.", "Knoblauch, Ingwer, Gewürze und die Zutat der gewählten Variante mitbraten, Joghurt und Erbsen dazugeben.", "Reis abgiessen, darüber verteilen, 5 dl Wasser dazugiessen, zugedeckt ca. 20 Minuten bei kleiner Hitze garen.", "Mit Röstzwiebeln, Mandeln und Koriander servieren."],
+    "varianten": {
+      "fleisch": "400 g Poulet- oder Lammwürfel mitbraten.",
+      "vegetarisch": "Blumenkohl, Rüebli und Kartoffeln mitbraten.",
+      "vegan": "Gemüse und Kichererbsen, Joghurt durch Kokosjoghurt ersetzen."
+    }
+  },
+  "Salat": {
+    "zutaten": ["1 Kopfsalat oder Mischsalat", "1 Gurke", "2 Tomaten", "½ rote Zwiebel", "3 EL Olivenöl", "1 EL Essig", "1 TL Senf", "Salz, Pfeffer"],
+    "schritte": ["Salat waschen und zupfen.", "Gurke, Tomaten und Zwiebel schneiden.", "Öl, Essig, Senf, Salz und Pfeffer zu einer Sauce verrühren.", "Zutat der gewählten Variante vorbereiten.", "Alles mischen, Sauce darübergeben und sofort servieren."],
+    "varianten": {
+      "fleisch": "200 g Pouletbrust braten, in Streifen schneiden und darauflegen.",
+      "fisch": "1 Dose Thon oder geräucherten Lachs darauf verteilen.",
+      "vegetarisch": "Mit 100 g Feta und Oliven (Griechischer Salat).",
+      "vegan": "Mit 1 Dose Kichererbsen und gerösteten Kernen."
+    }
+  },
+  "Wrap": {
+    "zutaten": ["4 Weizentortillas", "Eisbergsalat", "1 Tomate", "½ Gurke", "4 EL Hummus oder Joghurtsauce"],
+    "schritte": ["Salat in Streifen schneiden, Tomate und Gurke würfeln.", "Zutat der gewählten Variante zubereiten.", "Tortillas kurz in einer trockenen Pfanne erwärmen.", "Hummus oder Sauce aufstreichen, Salat, Gemüse und Füllung darauflegen.", "Unten einklappen, seitlich einschlagen und fest aufrollen."],
+    "varianten": {
+      "fleisch": "200 g Pouletstreifen mit Paprika anbraten.",
+      "fisch": "1 Dose Thon mit etwas Mayonnaise oder Joghurt mischen.",
+      "vegetarisch": "Halloumi in Scheiben braten oder Falafel.",
+      "vegan": "Falafel (fertig oder selbst gemacht) mit Hummus."
+    }
+  },
+  "Shakshuka": {
+    "zutaten": ["1 Zwiebel", "1 Peperoni", "1 Knoblauchzehe", "800 g gehackte Tomaten (Dose)", "1 TL Kreuzkümmel, 1 TL Paprika", "4 Eier", "Petersilie, Brot"],
+    "schritte": ["Zwiebel, Peperoni und Knoblauch würfeln und in Öl andünsten.", "Gewürze dazugeben, dann Tomaten, 10 Minuten köcheln lassen, salzen.", "Zutat der gewählten Variante unterrühren.", "Mit einem Löffel 4 Mulden formen und die Eier hineinschlagen.", "Zugedeckt 6–8 Minuten garen, bis das Eiweiss fest ist. Mit Petersilie und Brot servieren."],
+    "varianten": {
+      "fleisch": "100 g Merguez oder Chorizo in Scheiben mitbraten.",
+      "vegetarisch": "Zum Schluss 80 g Feta darüberbröseln."
+    }
+  },
+  "Mezze-Teller": {
+    "zutaten": ["200 g Hummus", "1 Gurke", "Cherrytomaten", "Oliven", "Fladenbrot oder Pita", "Olivenöl, Zitrone"],
+    "schritte": ["Gemüse in mundgerechte Stücke schneiden.", "Hummus in eine Schale geben, mit Olivenöl und Paprika garnieren.", "Zutat der gewählten Variante zubereiten.", "Fladenbrot im Ofen oder Toaster kurz aufbacken.", "Alles auf einem grossen Teller anrichten und mit Zitrone servieren."],
+    "varianten": {
+      "fleisch": "Mit Lammhackbällchen (Köfte) oder Pouletspiessen.",
+      "vegetarisch": "Mit Feta, Tzatziki und gebratenem Halloumi.",
+      "vegan": "Mit Falafel, Baba Ganoush und Tabouleh."
+    }
+  },
+  "Kebab": {
+    "zutaten": ["2 Fladenbrote", "Eisbergsalat", "1 Tomate", "½ rote Zwiebel", "Rotkabis (optional)", "Joghurt-Knoblauch-Sauce oder scharfe Sauce"],
+    "schritte": ["Zutat der gewählten Variante mit Paprika, Kreuzkümmel und Salz würzen und scharf anbraten.", "Salat, Tomate und Zwiebel in Streifen schneiden.", "Fladenbrot im Ofen kurz aufbacken und aufschneiden.", "Fleisch oder Ersatz und Gemüse einfüllen.", "Mit Sauce beträufeln und sofort essen."],
+    "varianten": {
+      "fleisch": "300 g dünne Pouletstreifen oder Kalbfleischstreifen.",
+      "vegetarisch": "Halloumi oder Falafel, mit Joghurtsauce.",
+      "vegan": "Seitan- oder Soja-Kebab-Streifen, mit veganer Knoblauchsauce."
+    }
+  },
+  "Paella": {
+    "zutaten": ["200 g Paellareis (oder Risottoreis)", "1 Zwiebel", "1 Knoblauchzehe", "1 Peperoni", "100 g Erbsen", "1 Briefchen Safran", "1 TL Paprika", "6 dl Bouillon", "1 Zitrone"],
+    "schritte": ["Zwiebel, Knoblauch und Peperoni würfeln und in Olivenöl in einer grossen Pfanne andünsten.", "Zutat der gewählten Variante dazugeben (Fisch erst später, siehe Variante).", "Reis, Paprika und Safran dazugeben und kurz mitdünsten.", "Bouillon dazugiessen und ohne Rühren ca. 20 Minuten köcheln lassen, Erbsen nach 10 Minuten dazugeben.", "Mit Zitronenschnitzen servieren."],
+    "varianten": {
+      "fleisch": "300 g Pouletschenkel in Stücken und etwas Chorizo am Anfang anbraten.",
+      "fisch": "300 g Crevetten und Muscheln in den letzten 8 Minuten auf den Reis legen.",
+      "vegetarisch": "Mit Artischocken, grünen Bohnen und Zucchetti.",
+      "vegan": "Gemüsevariante mit Gemüsebouillon, Artischocken und Bohnen."
+    }
+  },
+  "Burger": {
+    "zutaten": ["2 Burgerbrötchen", "Salatblätter", "1 Tomate", "½ rote Zwiebel", "2 Scheiben Käse (optional)", "Ketchup, Senf oder Burgersauce"],
+    "schritte": ["Patties der gewählten Variante vorbereiten.", "Patties in einer heissen Pfanne je Seite 3–4 Minuten braten, Käse in der letzten Minute darauflegen.", "Brötchen aufschneiden und mit der Schnittfläche kurz anrösten.", "Tomate und Zwiebel in Scheiben schneiden.", "Brötchen mit Sauce, Salat, Patty, Tomate und Zwiebel belegen."],
+    "varianten": {
+      "fleisch": "300 g Rindshackfleisch salzen, pfeffern und zu 2 Patties formen.",
+      "fisch": "2 panierte Fischfilets im Ofen oder in der Pfanne knusprig braten, mit Tartarsauce.",
+      "vegetarisch": "2 Halloumi-Scheiben oder Gemüse-Patties braten.",
+      "vegan": "2 pflanzliche Patties (z. B. Beyond oder Planted), ohne Käse, vegane Sauce."
+    }
+  },
+  "Spare Ribs": {
+    "zutaten": ["1 kg Spare Ribs", "2 EL Paprika", "1 EL brauner Zucker", "1 TL Knoblauchpulver", "Salz, Pfeffer", "1,5 dl Barbecuesauce"],
+    "schritte": ["Ofen auf 150 °C vorheizen.", "Paprika, Zucker, Knoblauchpulver, Salz und Pfeffer mischen und die Ribs damit einreiben.", "Ribs in Alufolie wickeln und ca. 2 Stunden im Ofen garen.", "Folie öffnen, Ribs mit Barbecuesauce bestreichen.", "Bei 220 °C ca. 10–15 Minuten karamellisieren lassen. Mit Maiskolben oder Pommes servieren."],
+    "varianten": {
+      "fleisch": "Klassisch mit Schweinsrippchen, Barbecuesauce nach Geschmack."
+    }
+  },
+  "Mac and Cheese": {
+    "zutaten": ["250 g Hörnli (Makkaroni)", "30 g Butter", "2 EL Mehl", "4 dl Milch", "150 g geriebener Cheddar oder Gruyère", "Salz, Pfeffer, Paprika"],
+    "schritte": ["Hörnli in Salzwasser al dente kochen und abgiessen.", "Butter schmelzen, Mehl einrühren und kurz anschwitzen.", "Milch nach und nach einrühren und aufkochen, bis die Sauce bindet.", "Käse einrühren und schmelzen lassen, würzen.", "Hörnli und Zutat der Variante untermischen, nach Belieben mit Käse bestreut 10 Minuten bei 200 °C überbacken."],
+    "varianten": {
+      "fleisch": "100 g Speck- oder Schinkenwürfel knusprig braten und untermischen.",
+      "vegetarisch": "Klassisch nur mit Käse, nach Belieben mit Broccoli."
+    }
+  },
+  "Hot Dog": {
+    "zutaten": ["4 Hot-Dog-Brötchen", "4 Würstchen (je nach Variante)", "1 Zwiebel", "Gurken (Relish oder Cornichons)", "Ketchup und Senf"],
+    "schritte": ["Würstchen der gewählten Variante in heissem (nicht kochendem) Wasser 5 Minuten ziehen lassen oder in der Pfanne braten.", "Zwiebel fein hacken oder in Ringen goldbraun anbraten.", "Brötchen kurz im Ofen aufbacken und aufschneiden.", "Würstchen einlegen.", "Mit Zwiebeln, Gurken, Ketchup und Senf garnieren."],
+    "varianten": {
+      "fleisch": "Wienerli oder Frankfurter.",
+      "vegetarisch": "Vegetarische Würstchen.",
+      "vegan": "Vegane Würstchen, Brötchen ohne Milch und Ei."
+    }
+  },
+  "Sandwich": {
+    "zutaten": ["4 Scheiben Brot (Toast oder Ruchbrot)", "Salatblätter", "1 Tomate", "½ Gurke", "Butter, Mayonnaise oder Frischkäse"],
+    "schritte": ["Brot nach Belieben toasten.", "Tomate und Gurke in Scheiben schneiden.", "Brot mit Butter, Mayonnaise oder Frischkäse bestreichen.", "Mit Salat, Gemüse und dem Belag der gewählten Variante belegen.", "Zweite Scheibe daraufgeben, diagonal halbieren."],
+    "varianten": {
+      "fleisch": "Mit Schinken oder Pouletbrust in Scheiben (Club Sandwich mit Speck).",
+      "fisch": "Mit Thon-Mayonnaise oder Räucherlachs und Frischkäse.",
+      "vegetarisch": "Mit Käse und Ei oder Mozzarella und Pesto.",
+      "vegan": "Mit Hummus, Avocado und gegrilltem Gemüse."
+    }
+  }
+}

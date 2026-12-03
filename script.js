@@ -40,13 +40,14 @@ let letztesErgebnis      = null;
 let letzterModus         = null;
 let drehtGerade          = false;
 let radTimeoutId         = null;
-let vorherigerScreen     = 'start';
 let aktuellerScreen      = 'start';
 let quellenFilter        = 'alle';   // Präferenzen: 'alle' | 'standard' | 'eigen'
 let listenQuellenFilter  = 'alle';   // Liste: 'alle' | 'standard' | 'eigen'
 let bearbeitungsGericht  = null;     // Name des Gerichts im Edit-Modus, sonst null
 let loeschBestaetigungTimer = null;
 let loeschAktiverBtn     = null;
+let aktuelleVariante     = null;
+let rezepte              = {};
 
 let aktuelleFilter = {
   zeit:        'egal',
@@ -72,15 +73,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var id = (event.state && event.state.screen) ? event.state.screen : 'start';
     if (radTimeoutId) { clearTimeout(radTimeoutId); radTimeoutId = null; }
     if (aktuellerScreen === 'hinzufuegen') formular_zuruecksetzen();
-    if (id === 'liste') {
-      document.getElementById('suche-input').value = '';
-      liste_aufbauen('');
-    }
     screen_wechseln(id, true);
-    if (id === 'praeferenzen') treffer_aktualisieren();
   });
 
-  gerichte_laden().then(function () {
+  Promise.all([gerichte_laden(), rezepte_laden()]).then(function () {
     kuechen_filter_befuellen();
     filter_listener_registrieren();
     zubereitung_toggle_registrieren();
@@ -133,10 +129,20 @@ function eigene_gerichte_lesen() {
   try {
     const daten = localStorage.getItem('eigeneGerichte');
     if (!daten) return [];
-    return JSON.parse(daten).map(function (g) {
-      if (g.ernaehrung === 'alles') return Object.assign({}, g, { ernaehrung: 'fleisch' });
+    const liste = JSON.parse(daten);
+    let geaendert = false;
+    const migriert = liste.map(function (g) {
+      if (!Array.isArray(g.ernaehrung)) {
+        geaendert = true;
+        const alter = g.ernaehrung === 'alles' ? 'fleisch' : (g.ernaehrung || 'fleisch');
+        return Object.assign({}, g, { ernaehrung: [alter] });
+      }
       return g;
     });
+    if (geaendert) {
+      localStorage.setItem('eigeneGerichte', JSON.stringify(migriert));
+    }
+    return migriert;
   } catch (e) { return []; }
 }
 
@@ -171,6 +177,13 @@ function alleGerichte_neu_aufbauen() {
     });
 }
 
+function rezepte_laden() {
+  return fetch('recipes.json')
+    .then(function (antwort) { return antwort.json(); })
+    .then(function (d) { rezepte = d; })
+    .catch(function () { rezepte = {}; });
+}
+
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -186,6 +199,7 @@ function escapeHtml(str) {
    ------------------------------------------------------------- */
 
 function screen_wechseln(id, ausVerlauf) {
+  const vonStart = aktuellerScreen === 'start';
   document.querySelectorAll('.screen').forEach(function (s) {
     s.classList.remove('aktiv');
   });
@@ -193,7 +207,17 @@ function screen_wechseln(id, ausVerlauf) {
   aktuellerScreen = id;
   nav_aktualisieren(id);
   if (!ausVerlauf) {
-    history.pushState({ screen: id }, '', '#' + id);
+    if (vonStart && id !== 'start') {
+      history.pushState({ screen: id }, '', '#' + id);
+    } else {
+      history.replaceState({ screen: id }, '', '#' + id);
+    }
+  }
+}
+
+function zur_startseite_navigieren() {
+  if (aktuellerScreen !== 'start') {
+    history.back();
   }
 }
 
@@ -252,7 +276,7 @@ function button_listener_registrieren() {
   });
 
   document.getElementById('nav-logo-btn').addEventListener('click', function () {
-    screen_wechseln('start');
+    zur_startseite_navigieren();
   });
 
   document.querySelectorAll('.nav-link, .nav-link-mobil').forEach(function (btn) {
@@ -281,7 +305,6 @@ function button_listener_registrieren() {
     filter_werte_zuruecksetzen();
     letzterModus    = 'ueberrasch';
     letztesErgebnis = null;
-    vorherigerScreen = 'start';
     rad_starten(alleGerichte);
   });
 
@@ -308,7 +331,6 @@ function button_listener_registrieren() {
     if (treffer.length === 0) return;
     letzterModus    = 'praeferenzen';
     letztesErgebnis = null;
-    vorherigerScreen = 'praeferenzen';
     rad_starten(treffer);
   });
 
@@ -333,7 +355,11 @@ function button_listener_registrieren() {
   /* ---- Ergebnis-Screen ---- */
 
   document.getElementById('btn-nehme-ich').addEventListener('click', function () {
-    screen_wechseln('start');
+    if (letztesErgebnis) {
+      rezept_screen_zeigen(letztesErgebnis);
+    } else {
+      zur_startseite_navigieren();
+    }
   });
 
   document.getElementById('btn-nochmal-ergebnis').addEventListener('click', nochmal_wuerfeln);
@@ -357,9 +383,13 @@ function button_listener_registrieren() {
   /* ---- Formular ---- */
 
   document.getElementById('btn-abbrechen').addEventListener('click', function () {
-    const ziel = bearbeitungsGericht !== null ? 'liste' : 'start';
+    const zielIstListe = bearbeitungsGericht !== null;
     formular_zuruecksetzen();
-    screen_wechseln(ziel);
+    if (zielIstListe) {
+      screen_wechseln('liste');
+    } else {
+      zur_startseite_navigieren();
+    }
   });
 }
 
@@ -427,8 +457,15 @@ function ergebnis_zeigen(gericht) {
 
   document.getElementById('ergebnis-kueche').textContent =
     gericht.kueche.charAt(0).toUpperCase() + gericht.kueche.slice(1);
-  document.getElementById('ergebnis-ernaehrung').textContent =
-    gericht.ernaehrung.charAt(0).toUpperCase() + gericht.ernaehrung.slice(1);
+  const ernaehrungWrap = document.getElementById('ergebnis-ernaehrung-wrap');
+  if (letzterModus === 'praeferenzen' && aktuelleFilter.ernaehrung !== 'egal') {
+    const f = aktuelleFilter.ernaehrung;
+    ernaehrungWrap.innerHTML = '<span class="e-tag e-tag-ernaehrung">' + f.charAt(0).toUpperCase() + f.slice(1) + '</span>';
+  } else {
+    ernaehrungWrap.innerHTML = gericht.ernaehrung.map(function (e) {
+      return '<span class="e-tag e-tag-ernaehrung">' + e.charAt(0).toUpperCase() + e.slice(1) + '</span>';
+    }).join('');
+  }
   document.getElementById('ergebnis-zubereitung').textContent =
     gericht.zubereitung === 'beides' ? 'Kochen oder bestellen' :
     gericht.zubereitung.charAt(0).toUpperCase() + gericht.zubereitung.slice(1);
@@ -464,7 +501,7 @@ function aktive_filter_text() {
 
 
 /* -------------------------------------------------------------
-   9. NOCHMAL WÜRFELN
+   9. NOCHMAL DREHEN
    ------------------------------------------------------------- */
 
 function nochmal_wuerfeln() {
@@ -589,10 +626,11 @@ function gerichte_filtern() {
 
     // Ernährungsweise
     if (aktuelleFilter.ernaehrung !== 'egal') {
-      if (aktuelleFilter.ernaehrung === 'vegetarisch') {
-        if (g.ernaehrung !== 'vegetarisch' && g.ernaehrung !== 'vegan') return false;
+      const f = aktuelleFilter.ernaehrung;
+      if (f === 'vegetarisch') {
+        if (!g.ernaehrung.includes('vegetarisch') && !g.ernaehrung.includes('vegan')) return false;
       } else {
-        if (g.ernaehrung !== aktuelleFilter.ernaehrung) return false;
+        if (!g.ernaehrung.includes(f)) return false;
       }
     }
 
@@ -686,7 +724,7 @@ function liste_aufbauen(suchbegriff) {
             '<span class="gericht-mini-tag">' + escapeHtml(g.kueche) + '</span>' +
             '<span class="gericht-mini-tag">⏱ ' + g.zeit + ' Min.</span>' +
             '<span class="gericht-mini-tag">💰 ' + g.preis + ' CHF</span>' +
-            '<span class="gericht-mini-tag">' + escapeHtml(g.ernaehrung) + '</span>' +
+            g.ernaehrung.map(function (e) { return '<span class="gericht-mini-tag">' + escapeHtml(e) + '</span>'; }).join('') +
           '</div>' +
         '</div>' +
         '<div class="gericht-karte-aktionen">' +
@@ -779,7 +817,10 @@ function gericht_bearbeiten_oeffnen(name) {
   document.getElementById('feld-kueche').value     = gericht.kueche;
   document.getElementById('feld-zeit').value       = gericht.zeit;
   document.getElementById('feld-preis').value      = gericht.preis;
-  document.getElementById('feld-ernaehrung').value = gericht.ernaehrung;
+  document.querySelectorAll('#form-toggle-ernaehrung .zub-toggle').forEach(function (btn) {
+    btn.classList.toggle('aktiv', gericht.ernaehrung.includes(btn.dataset.wert));
+  });
+  document.getElementById('feld-ernaehrung').value = gericht.ernaehrung.join(',');
 
   const zubWert = gericht.zubereitung;
   document.querySelectorAll('#form-toggle-zubereitung .zub-toggle').forEach(function (btn) {
@@ -790,8 +831,9 @@ function gericht_bearbeiten_oeffnen(name) {
     }
   });
   document.getElementById('feld-zubereitung').value = zubWert;
+  document.getElementById('feld-rezeptlink').value  = gericht.rezeptLink || '';
 
-  ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung'].forEach(function (f) {
+  ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung', 'rezeptlink'].forEach(function (f) {
     feld_validieren(f);
   });
   speichern_btn_aktualisieren();
@@ -808,11 +850,27 @@ function gericht_bearbeiten_oeffnen(name) {
    ------------------------------------------------------------- */
 
 function formular_listener_registrieren() {
-  ['name', 'kueche', 'zeit', 'preis', 'ernaehrung'].forEach(function (feld) {
+  ['name', 'kueche', 'zeit', 'preis'].forEach(function (feld) {
     const el = document.getElementById('feld-' + feld);
     el.addEventListener('blur',   function () { feld_validieren(feld); speichern_btn_aktualisieren(); });
     el.addEventListener('input',  function () { feld_validieren(feld); speichern_btn_aktualisieren(); });
     el.addEventListener('change', function () { feld_validieren(feld); speichern_btn_aktualisieren(); });
+  });
+
+  const rezeptLinkEl = document.getElementById('feld-rezeptlink');
+  rezeptLinkEl.addEventListener('blur',  function () { feld_validieren('rezeptlink'); speichern_btn_aktualisieren(); });
+  rezeptLinkEl.addEventListener('input', function () { feld_validieren('rezeptlink'); speichern_btn_aktualisieren(); });
+
+  document.querySelectorAll('#form-toggle-ernaehrung .zub-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      this.classList.toggle('aktiv');
+      const aktiveWerte = Array.from(
+        document.querySelectorAll('#form-toggle-ernaehrung .zub-toggle.aktiv')
+      ).map(function (b) { return b.dataset.wert; });
+      document.getElementById('feld-ernaehrung').value = aktiveWerte.join(',');
+      feld_validieren('ernaehrung');
+      speichern_btn_aktualisieren();
+    });
   });
 
   document.querySelectorAll('#form-toggle-zubereitung .zub-toggle').forEach(function (btn) {
@@ -848,7 +906,7 @@ function feld_validieren(feld) {
     else if (name_existiert(wert, bearbeitungsGericht)) fehlermeldung = 'Dieses Gericht gibt es bereits.';
   }
   else if (feld === 'kueche')      { if (wert === '')  fehlermeldung = 'Bitte eine Küche auswählen.'; }
-  else if (feld === 'ernaehrung')  { if (wert === '')  fehlermeldung = 'Bitte eine Ernährungsweise wählen.'; }
+  else if (feld === 'ernaehrung')  { if (wert === '')  fehlermeldung = 'Bitte mindestens eine Ernährungsweise wählen.'; }
   else if (feld === 'zubereitung') { if (wert === '')  fehlermeldung = 'Bitte kochen oder bestellen wählen.'; }
   else if (feld === 'zeit') {
     const z = parseInt(wert, 10);
@@ -860,6 +918,11 @@ function feld_validieren(feld) {
     const z = parseFloat(wert);
     if (wert === '' || isNaN(z))   fehlermeldung = 'Bitte einen Betrag eingeben.';
     else if (z < 0 || z > 100)    fehlermeldung = 'Gültige Werte: 0–100 CHF.';
+  }
+  else if (feld === 'rezeptlink') {
+    if (wert !== '' && !wert.startsWith('http://') && !wert.startsWith('https://')) {
+      fehlermeldung = 'Der Link muss mit http:// oder https:// beginnen.';
+    }
   }
 
   if (fehlermeldung) {
@@ -886,10 +949,11 @@ function name_existiert(name, ausnahme) {
 }
 
 function speichern_btn_aktualisieren() {
-  const alle = ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung'].every(function (f) {
+  const pflichtOk = ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung'].every(function (f) {
     return document.getElementById('feld-' + f).classList.contains('gueltig');
   });
-  document.getElementById('btn-speichern').disabled = !alle;
+  const linkOk = !document.getElementById('feld-rezeptlink').classList.contains('ungueltig');
+  document.getElementById('btn-speichern').disabled = !(pflichtOk && linkOk);
 }
 
 function gericht_im_formular_speichern() {
@@ -898,19 +962,23 @@ function gericht_im_formular_speichern() {
     kueche:      document.getElementById('feld-kueche').value,
     zeit:        parseInt(document.getElementById('feld-zeit').value, 10),
     preis:       parseFloat(document.getElementById('feld-preis').value),
-    ernaehrung:  document.getElementById('feld-ernaehrung').value,
+    ernaehrung:  document.getElementById('feld-ernaehrung').value.split(',').filter(Boolean),
     zubereitung: document.getElementById('feld-zubereitung').value
   };
+  const rezeptLinkWert = document.getElementById('feld-rezeptlink').value.trim();
+  if (rezeptLinkWert) neues.rezeptLink = rezeptLinkWert;
 
   if (bearbeitungsGericht !== null) {
     const original = alleGerichte.find(function (g) { return g.name === bearbeitungsGericht; });
 
     if (original && original.herkunft === 'eigen') {
+      if (original.rezeptVon) neues.rezeptVon = original.rezeptVon;
       const liste = eigene_gerichte_lesen().map(function (g) {
         return g.name === bearbeitungsGericht ? neues : g;
       });
       localStorage.setItem('eigeneGerichte', JSON.stringify(liste));
     } else {
+      neues.rezeptVon = bearbeitungsGericht;
       const ausgeblendet = ausgeblendete_lesen();
       if (!ausgeblendet.includes(bearbeitungsGericht)) {
         ausgeblendet.push(bearbeitungsGericht);
@@ -939,12 +1007,149 @@ function formular_zuruecksetzen() {
   document.getElementById('btn-speichern').disabled    = true;
   document.getElementById('btn-speichern').textContent = 'Gericht speichern';
   document.getElementById('form-titel').textContent    = 'Gericht hinzufügen';
-  document.querySelectorAll('#form-toggle-zubereitung .zub-toggle').forEach(function (btn) {
+  document.querySelectorAll('#form-toggle-zubereitung .zub-toggle, #form-toggle-ernaehrung .zub-toggle').forEach(function (btn) {
     btn.classList.remove('aktiv');
   });
-  ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung'].forEach(function (f) {
+  ['name', 'kueche', 'zeit', 'preis', 'ernaehrung', 'zubereitung', 'rezeptlink'].forEach(function (f) {
     const el = document.getElementById('feld-' + f);
     el.classList.remove('gueltig', 'ungueltig');
     document.getElementById('fehler-' + f).textContent = '';
   });
+}
+
+
+/* -------------------------------------------------------------
+   15. REZEPT-SCREEN
+   ------------------------------------------------------------- */
+
+function chefkoch_url(name, variante) {
+  var suchbegriff = name;
+  if (variante === 'fisch')            suchbegriff += ' Fisch';
+  else if (variante === 'vegetarisch') suchbegriff += ' vegetarisch';
+  else if (variante === 'vegan')       suchbegriff += ' vegan';
+  return 'https://www.chefkoch.de/rs/s0/' + encodeURIComponent(suchbegriff) + '/Rezepte.html';
+}
+
+function rezept_screen_zeigen(gericht) {
+  const rezeptDaten = rezepte[gericht.name]
+    || (gericht.rezeptVon ? rezepte[gericht.rezeptVon] : null)
+    || null;
+  const container = document.getElementById('rezept-inhalt');
+  if (rezeptDaten) {
+    rezept_mit_daten_zeigen(container, gericht, rezeptDaten);
+  } else {
+    rezept_ohne_daten_zeigen(container, gericht);
+  }
+  screen_wechseln('rezept');
+}
+
+function rezept_mit_daten_zeigen(container, gericht, rezeptDaten) {
+  const variantenReihenfolge = ['fleisch', 'fisch', 'vegetarisch', 'vegan'];
+  const variantenLabel = { fleisch: 'Fleisch', fisch: 'Fisch', vegetarisch: 'Vegetarisch', vegan: 'Vegan' };
+  const verfuegbar = variantenReihenfolge.filter(function (v) {
+    return rezeptDaten.varianten && rezeptDaten.varianten[v];
+  });
+
+  if (verfuegbar.length > 0) {
+    if (aktuelleFilter.ernaehrung !== 'egal' && verfuegbar.includes(aktuelleFilter.ernaehrung)) {
+      aktuelleVariante = aktuelleFilter.ernaehrung;
+    } else {
+      aktuelleVariante = verfuegbar[0];
+    }
+  } else {
+    aktuelleVariante = null;
+  }
+
+  const zubText = gericht.zubereitung === 'beides'
+    ? 'Kochen oder bestellen'
+    : gericht.zubereitung.charAt(0).toUpperCase() + gericht.zubereitung.slice(1);
+
+  const chipsHtml = verfuegbar.length > 0
+    ? '<div class="rezept-varianten">' +
+        verfuegbar.map(function (v) {
+          return '<button type="button" class="zub-toggle rezept-variante-chip' +
+            (v === aktuelleVariante ? ' aktiv' : '') +
+            '" data-variante="' + v + '">' + variantenLabel[v] + '</button>';
+        }).join('') +
+      '</div>'
+    : '';
+
+  const variantText = aktuelleVariante && rezeptDaten.varianten[aktuelleVariante]
+    ? rezeptDaten.varianten[aktuelleVariante] : '';
+
+  const variantenBoxHtml = variantText
+    ? '<div class="rezept-varianten-box" id="rezept-varianten-box">' + escapeHtml(variantText) + '</div>'
+    : '';
+
+  const zutatenHtml = rezeptDaten.zutaten.map(function (z, i) {
+    return '<li class="rezept-zutat">' +
+      '<label class="rezept-zutat-label">' +
+        '<input type="checkbox" class="rezept-checkbox" id="zutat-' + i + '" />' +
+        '<span class="rezept-checkbox-custom"></span>' +
+        '<span class="rezept-zutat-text">' + escapeHtml(z) + '</span>' +
+      '</label>' +
+    '</li>';
+  }).join('');
+
+  const schritteHtml = rezeptDaten.schritte.map(function (s) {
+    return '<li class="rezept-schritt">' + escapeHtml(s) + '</li>';
+  }).join('');
+
+  container.innerHTML =
+    '<h2 class="rezept-titel">' + escapeHtml(gericht.name) + '</h2>' +
+    '<div class="rezept-meta">' +
+      '<div class="rezept-meta-item"><span>⏱</span><span>' + gericht.zeit + ' Min.</span></div>' +
+      '<div class="rezept-meta-item"><span>💰</span><span>' + gericht.preis + ' CHF</span></div>' +
+      '<div class="rezept-meta-item"><span>🍳</span><span>' + escapeHtml(zubText) + '</span></div>' +
+    '</div>' +
+    '<p class="rezept-personen">Für 2 Personen</p>' +
+    chipsHtml +
+    variantenBoxHtml +
+    '<p class="rezept-section-titel">Zutaten</p>' +
+    '<ul class="rezept-zutaten-liste">' + zutatenHtml + '</ul>' +
+    '<p class="rezept-section-titel">Zubereitung</p>' +
+    '<ol class="rezept-schritte-liste">' + schritteHtml + '</ol>' +
+    '<div class="rezept-buttons">' +
+      '<a href="' + chefkoch_url(gericht.name, aktuelleVariante) + '" target="_blank" rel="noopener" ' +
+        'id="rezept-chefkoch-link" class="btn btn-outline">Mehr Rezepte auf Chefkoch</a>' +
+      '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
+    '</div>';
+
+  container.querySelectorAll('.rezept-variante-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      aktuelleVariante = this.dataset.variante;
+      container.querySelectorAll('.rezept-variante-chip').forEach(function (c) { c.classList.remove('aktiv'); });
+      this.classList.add('aktiv');
+      var box = document.getElementById('rezept-varianten-box');
+      if (box) box.textContent = rezeptDaten.varianten[aktuelleVariante] || '';
+      var link = document.getElementById('rezept-chefkoch-link');
+      if (link) link.href = chefkoch_url(gericht.name, aktuelleVariante);
+    });
+  });
+
+  document.getElementById('btn-rezept-startseite').addEventListener('click', zur_startseite_navigieren);
+}
+
+function rezept_ohne_daten_zeigen(container, gericht) {
+  var aktionHtml;
+  if (gericht.rezeptLink) {
+    aktionHtml =
+      '<p class="rezept-kein-text">Für dieses Gericht hast du einen Rezept-Link gespeichert.</p>' +
+      '<div class="rezept-buttons">' +
+        '<a href="' + escapeHtml(gericht.rezeptLink) + '" target="_blank" rel="noopener" ' +
+          'class="btn btn-outline">Rezept öffnen</a>' +
+        '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
+      '</div>';
+  } else {
+    aktionHtml =
+      '<p class="rezept-kein-text">Für dieses Gericht ist noch kein Rezept hinterlegt.</p>' +
+      '<div class="rezept-buttons">' +
+        '<a href="' + chefkoch_url(gericht.name, null) + '" target="_blank" rel="noopener" ' +
+          'class="btn btn-outline">Rezept auf Chefkoch suchen</a>' +
+        '<button type="button" id="btn-rezept-startseite" class="btn btn-primaer">Zur Startseite</button>' +
+      '</div>';
+  }
+
+  container.innerHTML = '<h2 class="rezept-titel">' + escapeHtml(gericht.name) + '</h2>' + aktionHtml;
+  document.getElementById('btn-rezept-startseite').addEventListener('click', zur_startseite_navigieren);
 }
