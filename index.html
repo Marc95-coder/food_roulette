@@ -130,6 +130,7 @@
             <button type="button" class="zub-toggle aktiv" data-wert="alle">Alle</button>
             <button type="button" class="zub-toggle" data-wert="standard">Vordefinierte</button>
             <button type="button" class="zub-toggle" data-wert="eigen">Eigene</button>
+            <button type="button" class="zub-toggle" data-wert="favoriten">Favoriten</button>
           </div>
         </div>
 
@@ -220,6 +221,11 @@
       <div class="ergebnis-actions">
         <button id="btn-nehme-ich"          class="btn btn-primaer btn-gross">Das nehme ich ✓</button>
         <button id="btn-nochmal-ergebnis"   class="btn btn-outline">Nochmal drehen</button>
+        <div class="ergebnis-praef-zeile">
+          <button id="btn-ergebnis-favorit"  class="ergebnis-praef-btn">Als Favorit</button>
+          <button id="btn-ergebnis-gesperrt" class="ergebnis-praef-btn">Mag ich nicht</button>
+        </div>
+        <div id="ergebnis-gesperrt-meldung" class="ergebnis-gesperrt-meldung versteckt">Kommt nicht mehr aufs Rad</div>
         <button id="btn-teilen-ergebnis"    class="btn btn-outline">Teilen</button>
         <button id="btn-praeferenzen-aendern" class="btn btn-ghost">Präferenzen ändern</button>
       </div>
@@ -256,6 +262,8 @@
         <button type="button" class="listen-tab aktiv" data-wert="alle">Alle</button>
         <button type="button" class="listen-tab" data-wert="standard">Vordefinierte</button>
         <button type="button" class="listen-tab" data-wert="eigen">Eigene</button>
+        <button type="button" class="listen-tab" data-wert="favoriten">Favoriten</button>
+        <button type="button" class="listen-tab" data-wert="gesperrt">Gesperrt</button>
       </div>
       <p id="liste-anzahl" class="liste-anzahl">– Gerichte</p>
       <div id="gerichte-grid" class="gerichte-grid"></div>

@@ -193,6 +193,38 @@ function gericht_speichern_storage(gericht) {
   localStorage.setItem('eigeneGerichte', JSON.stringify(liste));
 }
 
+function favoriten_lesen() {
+  try { var d = localStorage.getItem('favoriten'); return d ? JSON.parse(d) : []; } catch (e) { return []; }
+}
+function favoriten_speichern(liste) { localStorage.setItem('favoriten', JSON.stringify(liste)); }
+
+function gesperrt_lesen() {
+  try { var d = localStorage.getItem('gesperrt'); return d ? JSON.parse(d) : []; } catch (e) { return []; }
+}
+function gesperrt_speichern(liste) { localStorage.setItem('gesperrt', JSON.stringify(liste)); }
+
+function favorit_umschalten(name) {
+  var favs = favoriten_lesen();
+  if (favs.includes(name)) {
+    favoriten_speichern(favs.filter(function (n) { return n !== name; }));
+  } else {
+    favoriten_speichern(favs.concat([name]));
+    var gesp = gesperrt_lesen();
+    if (gesp.includes(name)) gesperrt_speichern(gesp.filter(function (n) { return n !== name; }));
+  }
+}
+
+function gesperrt_umschalten(name) {
+  var gesp = gesperrt_lesen();
+  if (gesp.includes(name)) {
+    gesperrt_speichern(gesp.filter(function (n) { return n !== name; }));
+  } else {
+    gesperrt_speichern(gesp.concat([name]));
+    var favs = favoriten_lesen();
+    if (favs.includes(name)) favoriten_speichern(favs.filter(function (n) { return n !== name; }));
+  }
+}
+
 function alleGerichte_neu_aufbauen() {
   return fetch('dishes.json')
     .then(function (antwort) { return antwort.json(); })
@@ -386,7 +418,9 @@ function button_listener_registrieren() {
     filter_werte_zuruecksetzen();
     letzterModus    = 'ueberrasch';
     letztesErgebnis = null;
-    rad_starten(alleGerichte);
+    var gesp = gesperrt_lesen();
+    var basis = alleGerichte.filter(function (g) { return !gesp.includes(g.name); });
+    rad_starten(basis);
   });
 
   document.getElementById('btn-praeferenzen').addEventListener('click', function () {
@@ -454,6 +488,23 @@ function button_listener_registrieren() {
     treffer_aktualisieren();
   });
 
+  document.getElementById('btn-ergebnis-favorit').addEventListener('click', function () {
+    if (!letztesErgebnis) return;
+    favorit_umschalten(letztesErgebnis.name);
+    ergebnis_praef_aktualisieren();
+  });
+
+  document.getElementById('btn-ergebnis-gesperrt').addEventListener('click', function () {
+    if (!letztesErgebnis) return;
+    gesperrt_umschalten(letztesErgebnis.name);
+    ergebnis_praef_aktualisieren();
+    var istGesperrt = gesperrt_lesen().includes(letztesErgebnis.name);
+    var meldung = document.getElementById('ergebnis-gesperrt-meldung');
+    meldung.classList.toggle('versteckt', !istGesperrt);
+    var nochmal = document.getElementById('btn-nochmal-ergebnis');
+    nochmal.classList.toggle('btn-hervorgehoben', istGesperrt);
+  });
+
   /* ---- Gerichtliste ---- */
 
   document.getElementById('suche-input').addEventListener('input', function () {
@@ -492,7 +543,7 @@ function rad_starten(basis) {
 
   radGerichte = zufaellige_auswahl(basis, 12);
 
-  const zielIndex   = Math.floor(Math.random() * radGerichte.length);
+  const zielIndex   = gewichteter_ziel_index(radGerichte);
   const zielGericht = radGerichte[zielIndex];
 
   screen_wechseln('rad');
@@ -525,6 +576,16 @@ function zufaellige_auswahl(arr, maxAnzahl) {
     const tmp = kopie[i]; kopie[i] = kopie[j]; kopie[j] = tmp;
   }
   return kopie.slice(0, Math.min(maxAnzahl, kopie.length));
+}
+
+function gewichteter_ziel_index(gerichte) {
+  var favs = favoriten_lesen();
+  var pool = [];
+  gerichte.forEach(function (g, i) {
+    pool.push(i);
+    if (favs.includes(g.name)) pool.push(i);
+  });
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 
@@ -567,7 +628,23 @@ function ergebnis_zeigen(gericht) {
     infoEl.innerHTML = '<span class="filter-herkunft">🎲 Zufällig aus ' + alleGerichte.length + ' Gerichten</span>';
   }
 
+  ergebnis_praef_aktualisieren();
   screen_wechseln('ergebnis');
+}
+
+function ergebnis_praef_aktualisieren() {
+  if (!letztesErgebnis) return;
+  var name = letztesErgebnis.name;
+  var istFav  = favoriten_lesen().includes(name);
+  var istGesp = gesperrt_lesen().includes(name);
+  var btnFav  = document.getElementById('btn-ergebnis-favorit');
+  var btnGesp = document.getElementById('btn-ergebnis-gesperrt');
+  var meldung = document.getElementById('ergebnis-gesperrt-meldung');
+  var nochmal = document.getElementById('btn-nochmal-ergebnis');
+  btnFav.classList.toggle('aktiv-favorit', istFav);
+  btnGesp.classList.toggle('aktiv-gesperrt', istGesp);
+  meldung.classList.toggle('versteckt', !istGesp);
+  nochmal.classList.toggle('btn-hervorgehoben', istGesp);
 }
 
 function aktive_filter_text() {
@@ -590,7 +667,13 @@ function aktive_filter_text() {
    ------------------------------------------------------------- */
 
 function nochmal_wuerfeln() {
-  const pool = letzterModus === 'praeferenzen' ? gerichte_filtern() : alleGerichte.slice();
+  var pool;
+  if (letzterModus === 'praeferenzen') {
+    pool = gerichte_filtern();
+  } else {
+    var gesp = gesperrt_lesen();
+    pool = alleGerichte.filter(function (g) { return !gesp.includes(g.name); });
+  }
 
   const ohneLetzte = pool.filter(function (g) {
     return letztesErgebnis ? g.name !== letztesErgebnis.name : true;
@@ -681,10 +764,17 @@ function listen_tabs_registrieren() {
 }
 
 function gerichte_filtern() {
+  var gesperrtListe = gesperrt_lesen();
+  var favoritenListe = favoriten_lesen();
   return alleGerichte.filter(function (g) {
 
+    // Gesperrte immer ausschliessen
+    if (gesperrtListe.includes(g.name)) return false;
+
     // Quellen-Filter
-    if (quellenFilter !== 'alle' && g.herkunft !== quellenFilter) return false;
+    if (quellenFilter === 'favoriten') {
+      if (!favoritenListe.includes(g.name)) return false;
+    } else if (quellenFilter !== 'alle' && g.herkunft !== quellenFilter) return false;
 
     // Zeitaufwand
     if (aktuelleFilter.zeit !== 'egal') {
@@ -776,9 +866,17 @@ function liste_aufbauen(suchbegriff) {
   const grid     = document.getElementById('gerichte-grid');
   const anzahlEl = document.getElementById('liste-anzahl');
   const suche    = suchbegriff.trim().toLowerCase();
+  var favoritenListe = favoriten_lesen();
+  var gesperrtListe  = gesperrt_lesen();
 
   const gefiltert = alleGerichte.filter(function (g) {
-    if (listenQuellenFilter !== 'alle' && g.herkunft !== listenQuellenFilter) return false;
+    if (listenQuellenFilter === 'favoriten') {
+      if (!favoritenListe.includes(g.name)) return false;
+    } else if (listenQuellenFilter === 'gesperrt') {
+      if (!gesperrtListe.includes(g.name)) return false;
+    } else if (listenQuellenFilter !== 'alle' && g.herkunft !== listenQuellenFilter) {
+      return false;
+    }
     if (!suche) return true;
     return g.name.toLowerCase().includes(suche) || g.kueche.toLowerCase().includes(suche);
   });
@@ -795,16 +893,21 @@ function liste_aufbauen(suchbegriff) {
   }
 
   grid.innerHTML = gefiltert.map(function (g) {
-    const farbe     = KUECHE_FARBEN[g.kueche] || '#3D4D5C';
-    const eigenLabel = g.herkunft === 'eigen'
-      ? '<span class="gericht-eigen-label">Eigenes</span>'
-      : '';
+    const farbe       = KUECHE_FARBEN[g.kueche] || '#3D4D5C';
     const nameEscaped = escapeHtml(g.name);
+    const istFav      = favoritenListe.includes(g.name);
+    const istGesp     = gesperrtListe.includes(g.name);
+
+    var labelHtml = '';
+    if (g.herkunft === 'eigen')  labelHtml += '<span class="gericht-eigen-label">Eigenes</span>';
+    if (istFav)  labelHtml += '<span class="gericht-status-label favorit">Favorit</span>';
+    if (istGesp) labelHtml += '<span class="gericht-status-label gesperrt">Gesperrt</span>';
+
     return (
-      '<div class="gericht-karte" tabindex="0" role="button" data-name="' + nameEscaped + '">' +
+      '<div class="gericht-karte' + (istGesp ? ' gesperrt' : '') + '" tabindex="0" role="button" data-name="' + nameEscaped + '">' +
         '<div class="gericht-karte-akzent" style="background:' + farbe + '"></div>' +
         '<div class="gericht-karte-inhalt">' +
-          '<div class="gericht-karte-name">' + nameEscaped + eigenLabel + '</div>' +
+          '<div class="gericht-karte-name">' + nameEscaped + labelHtml + '</div>' +
           '<div class="gericht-karte-tags">' +
             '<span class="gericht-mini-tag">' + escapeHtml(g.kueche) + '</span>' +
             '<span class="gericht-mini-tag">⏱ ' + g.zeit + ' Min.</span>' +
@@ -813,12 +916,30 @@ function liste_aufbauen(suchbegriff) {
           '</div>' +
         '</div>' +
         '<div class="gericht-karte-aktionen">' +
+          '<button class="gericht-aktion-btn gericht-favorit-btn' + (istFav ? ' aktiv' : '') + '" data-name="' + nameEscaped + '" title="Favorit">★</button>' +
+          '<button class="gericht-aktion-btn gericht-gesperrt-btn' + (istGesp ? ' aktiv' : '') + '" data-name="' + nameEscaped + '" title="Mag ich nicht">✕</button>' +
           '<button class="gericht-aktion-btn gericht-bearbeiten-btn" data-name="' + nameEscaped + '">Bearbeiten</button>' +
           '<button class="gericht-aktion-btn gericht-loeschen-btn" data-name="' + nameEscaped + '">Löschen</button>' +
         '</div>' +
       '</div>'
     );
   }).join('');
+
+  grid.querySelectorAll('.gericht-favorit-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      favorit_umschalten(this.dataset.name);
+      liste_aufbauen(document.getElementById('suche-input').value);
+    });
+  });
+
+  grid.querySelectorAll('.gericht-gesperrt-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      gesperrt_umschalten(this.dataset.name);
+      liste_aufbauen(document.getElementById('suche-input').value);
+    });
+  });
 
   grid.querySelectorAll('.gericht-bearbeiten-btn').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
@@ -900,6 +1021,8 @@ function gericht_loeschen(name) {
     }
   }
 
+  favoriten_speichern(favoriten_lesen().filter(function (n) { return n !== name; }));
+  gesperrt_speichern(gesperrt_lesen().filter(function (n) { return n !== name; }));
   alleGerichte_neu_aufbauen();
 }
 
@@ -1089,6 +1212,15 @@ function gericht_im_formular_speichern() {
     }
   } else {
     gericht_speichern_storage(neues);
+  }
+
+  if (bearbeitungsGericht !== null && neues.name !== bearbeitungsGericht) {
+    var favs = favoriten_lesen();
+    var fi = favs.indexOf(bearbeitungsGericht);
+    if (fi >= 0) { favs[fi] = neues.name; favoriten_speichern(favs); }
+    var gesp = gesperrt_lesen();
+    var gi = gesp.indexOf(bearbeitungsGericht);
+    if (gi >= 0) { gesp[gi] = neues.name; gesperrt_speichern(gesp); }
   }
 
   document.getElementById('speicher-erfolg').classList.remove('versteckt');
